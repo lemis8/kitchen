@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FBF3F8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1C1520" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Lemis' Kitchen">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>Lemis' Kitchen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap">
+<style>
+:root{padding-top:env(safe-area-inset-top,0px)}
+body{margin:0}
+img{max-width:100%}
+
+/* Layout: one phone-first column; sticky header with three tabs; recipe opens as a full sheet. */
+:root{
+  --bg:#FBF3F8; --surface:#FFFFFF; --sunk:#F4E6F0; --ink:#3B2A40; --muted:#8B7592; --line:#EEDCEA;
+  --accent:#E26FA3; --accent-ink:#FFFFFF; --herb:#8E6CCB; --herb-soft:#EFE7FB; --warn:#C24F82; --warn-soft:#FCE4EF;
+  --display:"Fredoka", "Avenir Next", system-ui, sans-serif;
+  --body:"Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --r:18px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#1C1520; --surface:#271D2C; --sunk:#30253A; --ink:#F5EAF3; --muted:#BBA6C1; --line:#3B2D42;
+  --accent:#F39AC3; --accent-ink:#2B0F1D; --herb:#C6AAF2; --herb-soft:#35284A; --warn:#F7A3C7; --warn-soft:#432331; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1C1520; --surface:#271D2C; --sunk:#30253A; --ink:#F5EAF3; --muted:#BBA6C1; --line:#3B2D42;
+  --accent:#F39AC3; --accent-ink:#2B0F1D; --herb:#C6AAF2; --herb-soft:#35284A; --warn:#F7A3C7; --warn-soft:#432331; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{background:var(--bg)}
+body{color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;padding-inline:16px;padding-block:0 calc(env(safe-area-inset-bottom,0px) + 96px)}
+.wrap{max-width:720px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:14px 10px;display:grid;gap:12px}
+.brand{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.brand h1{font-size:1.45rem;font-weight:700;letter-spacing:-.01em}
+.brand small{color:var(--muted);font-size:.75rem;text-align:right}
+/* tabs replaced by bottom nav */
+.count{display:inline-block;min-width:1.4em;padding:0 .35em;margin-left:4px;border-radius:99px;background:var(--accent);color:var(--accent-ink);font-size:.72rem;font-variant-numeric:tabular-nums}
+section.view{display:grid;gap:16px;padding-top:6px}
+.search{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--surface);padding:6px 12px;border-radius:99px;font-size:.85rem;font-weight:500;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--herb);border-color:var(--herb);color:var(--surface)}
+.list{display:grid;gap:10px}
+.card{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;text-align:left;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.card h3{font-size:1.05rem;font-weight:500;min-width:0}
+.meta{color:var(--muted);font-size:.82rem;display:flex;flex-wrap:wrap;gap:4px 10px;grid-column:1}
+.status{grid-row:1/3;grid-column:2;font-size:.78rem;font-weight:600;padding:4px 9px;border-radius:99px;white-space:nowrap}
+.st-ok{background:var(--herb-soft);color:var(--herb)}
+.st-near{background:var(--warn-soft);color:var(--warn)}
+.st-far{color:var(--muted)}
+.section-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.section-h h2{font-size:1.15rem;font-weight:700}
+.section-h span{color:var(--muted);font-size:.85rem}
+.hint{color:var(--muted);font-size:.88rem;margin:0}
+.btn{border:0;border-radius:12px;padding:11px 16px;font-weight:600;background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.btn.small{padding:7px 12px;font-size:.85rem}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.group{display:grid;gap:8px}
+.group h3{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-family:var(--body);font-weight:600}
+.pantry{display:flex;flex-wrap:wrap;gap:6px}
+.pantry .chip{font-size:.82rem;padding:5px 10px}
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;padding-inline:16px;padding-block:calc(env(safe-area-inset-top,0px) + 12px) calc(env(safe-area-inset-bottom,0px) + 40px)}
+.sheet .wrap{display:grid;gap:18px}
+.back{border:0;background:none;color:var(--herb);font-weight:600;padding:6px 0;justify-self:start}
+.sheet h2{font-size:1.9rem;font-weight:700;letter-spacing:-.015em}
+.facts{display:flex;flex-wrap:wrap;gap:8px}
+.fact{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:.85rem}
+.fact b{font-variant-numeric:tabular-nums}
+.ing{list-style:none;margin:0;padding:0;display:grid;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+.ing li{display:grid;grid-template-columns:22px 1fr;gap:10px;padding:10px 14px;border-top:1px solid var(--line);align-items:start}
+.ing li:first-child{border-top:0}
+.ing button.dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);background:none;padding:0;margin-top:1px}
+.ing button.dot[aria-pressed="true"]{background:var(--herb);border-color:var(--herb)}
+.ing .q{font-weight:600;font-variant-numeric:tabular-nums}
+.ing .opt{color:var(--muted);font-size:.8rem}
+.ing .basic .dot{visibility:hidden}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:12px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;gap:10px;max-width:65ch}
+.steps li::before{content:counter(s);font-family:var(--display);font-weight:700;color:var(--accent);font-size:1.15rem;line-height:1.3}
+.note{background:var(--herb-soft);color:var(--ink);border-radius:var(--r);padding:12px 14px;font-size:.92rem}
+.shop li{grid-template-columns:22px 1fr auto}
+.shop .for{color:var(--muted);font-size:.78rem}
+.done{text-decoration:line-through;color:var(--muted)}
+form.add{display:grid;gap:12px}
+form.add label{display:grid;gap:4px;font-weight:600;font-size:.88rem}
+form.add input,form.add textarea{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface);font-weight:400}
+form.add textarea{min-height:120px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:.9rem;z-index:30}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:var(--r);padding:16px;color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){.card,.chip,.tabs button{transition:background .15s,border-color .15s}}
+
+/* bottom nav */
+nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--surface);border-top:1px solid var(--line);padding-inline:8px;padding-block:6px calc(env(safe-area-inset-bottom,0px) + 6px);display:grid;grid-template-columns:repeat(4,1fr)}
+nav.bottom button{border:0;background:none;display:grid;justify-items:center;gap:2px;padding:6px 2px;font-size:.75rem;font-weight:600;color:var(--muted);position:relative}
+nav.bottom svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav.bottom button[aria-selected="true"]{color:var(--herb)}
+nav.bottom .count{position:absolute;top:0;left:calc(50% + 6px)}
+.hello{display:grid;gap:4px}
+.hello h2{font-size:1.9rem;font-weight:700;letter-spacing:-.015em}
+.hero{background:linear-gradient(135deg,var(--herb),var(--accent));color:var(--surface);border-radius:18px;padding:18px;display:grid;gap:12px}
+.hero .big{font-family:var(--display);font-size:2.6rem;font-weight:700;line-height:1}
+.hero p{margin:0;opacity:.9}
+.hero .mini{display:grid;gap:6px}
+.hero .mini button{text-align:left;border:0;border-radius:10px;padding:10px 12px;background:rgb(255 255 255 / .14);color:inherit;font-weight:500}
+.hero .btn{background:var(--surface);color:var(--herb);justify-self:start}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{display:grid;gap:2px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:14px}
+.tile b{font-family:var(--display);font-size:1.1rem;font-weight:700}
+.tile span{color:var(--muted);font-size:.82rem}
+.crumb{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.crumb .pill{background:var(--herb-soft);color:var(--herb);font-weight:600;padding:6px 10px 6px 12px;border-radius:99px;border:0;display:inline-flex;gap:8px;align-items:center}
+.cat-h{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;margin-top:6px}
+details.acc{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+details.acc summary{list-style:none;display:flex;align-items:center;padding:14px 16px;cursor:pointer;font-weight:600}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary span{color:var(--muted);font-weight:500;font-size:.85rem;margin-left:auto}
+details.acc summary::after{content:"+";font-size:1.3rem;color:var(--muted);margin-left:10px}
+details.acc[open] summary::after{content:"−"}
+details.acc .pantry{padding:0 16px 16px}
+.kgroups{display:grid;gap:10px}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><h1>Lemis' Kitchen</h1><small id="saveState">Saved on this device</small></div>
+  </header>
+
+  <section class="view" id="view-home">
+    <div class="hello"><h2 id="greet">Hi Lemis</h2><p class="hint">What are we eating?</p></div>
+    <div class="hero" id="hero"></div>
+    <div class="section-h"><h2>Browse</h2></div>
+    <div class="tiles" id="tiles"></div>
+    <div id="weekPeek"></div>
+  </section>
+
+  <section class="view" id="view-recipes" hidden>
+    <input class="search" id="q" type="search" placeholder="Search recipes or ingredients" autocomplete="off">
+    <div class="crumb" id="crumb"></div>
+    <div class="list" id="recipeList"></div>
+    <button class="btn ghost" id="openAdd">Add a recipe</button>
+  </section>
+
+  <section class="view" id="view-cook" hidden>
+    <div class="section-h"><h2>My kitchen</h2><span id="haveCount"></span></div>
+    <p class="hint">Open a section and tap what you have. Salt, pepper, oil and water are always assumed.</p>
+    <input class="search" id="pq" type="search" placeholder="Find an ingredient" autocomplete="off">
+    <div id="pantry" class="kgroups"></div>
+    <div id="cookResults"></div>
+    <button class="btn ghost small" id="clearPantry" style="justify-self:start">Clear everything</button>
+  </section>
+
+  <section class="view" id="view-shop" hidden>
+    <div class="section-h"><h2>This week's meals</h2><span id="planCount"></span></div>
+    <div id="planList" class="list"></div>
+    <div class="section-h"><h2>Shopping list</h2><span id="shopNote"></span></div>
+    <p class="hint">Only what you don't already have. Tick items as you buy them and they move into your kitchen.</p>
+    <ul class="ing shop" id="shopList"></ul>
+    <div class="row"><button class="btn" id="copyShop">Copy list</button><button class="btn ghost" id="clearPlan">Clear the week</button></div>
+    <textarea id="copyFallback" hidden readonly style="width:100%;min-height:140px"></textarea>
+  </section>
+</div>
+
+<nav class="bottom" role="tablist">
+  <button role="tab" id="tab-home" aria-selected="true" data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+  <button role="tab" id="tab-cook" aria-selected="false" data-tab="cook"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M5 10h14M9 6.5v1M9 13v3"/></svg>Kitchen</button>
+  <button role="tab" id="tab-recipes" aria-selected="false" data-tab="recipes"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>Recipes</button>
+  <button role="tab" id="tab-shop" aria-selected="false" data-tab="shop"><svg viewBox="0 0 24 24"><path d="M4 6h2l2 10h10l2-7H7"/><circle cx="9" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>Shop<span class="count" id="shopCount" hidden>0</span></button>
+</nav>
+
+<div class="sheet" id="sheet" hidden><div class="wrap" id="sheetBody"></div></div>
+<div class="toast" id="toast" hidden></div>
+<script>
+// i: [qty, name, key, optional]  key "" = basic (salt, pepper, oil, water), never counted
+const RECIPES = [
+{id:"tuna-egg-fried-rice",name:"Tuna Egg Fried Rice",cat:"Rice",time:15,serves:2,tags:["quick","cupboard","high protein"],kit:"Wok or large frying pan",
+i:[["2 cups","cooked rice, ideally cold or leftover","rice"],["1 tin (145g)","tuna, drained","tuna"],["3","eggs","eggs"],["4","spring onions, sliced","spring onions"],["2 cloves","garlic, minced","garlic"],["2 tbsp","soy sauce","soy sauce"],["1 tsp","sesame oil","sesame oil"],["1 tbsp","oyster sauce","oyster sauce",1],["1 tsp","chilli flakes or chilli oil","chilli flakes",1],["","oil, salt, pepper",""]],
+s:["Heat 1 tbsp oil in the pan on high. Beat the eggs, pour them in and scramble until just set. Tip them onto a plate.","Add a little more oil. Fry the garlic and the white parts of the spring onions for 30 seconds.","Add the rice and break up any clumps. Fry for 3 to 4 minutes so it gets a little crispy.","Add the tuna and stir fry for 1 minute.","Pour in the soy sauce, oyster sauce and sesame oil. Toss well.","Stir the egg back in with the green parts of the spring onions. Taste, add salt or pepper, and finish with chilli if you like."],
+n:"Freshly cooked rice goes mushy. If you only have fresh rice, spread it on a tray for 10 minutes to dry out first."},
+
+{id:"bulgogi",name:"Beef Bulgogi",cat:"Rice",time:20,serves:2,tags:["quick","freezer","high protein"],kit:"Large frying pan",src:"Your recipe",
+i:[["500g","thinly sliced beef (from the butcher)","bulgogi beef"],["1/4 cup","soy sauce","soy sauce"],["2 tbsp","brown sugar","brown sugar"],["1 tbsp","sesame oil","sesame oil"],["1 tbsp","gochujang","gochujang"],["1 tbsp","oyster sauce","oyster sauce"],["1 tbsp","hoisin sauce","hoisin"],["1 tbsp","ginger, grated (or 1 tsp paste)","ginger"],["3 cloves","garlic, minced (or 1 tbsp paste)","garlic"],["3","spring onions, sliced","spring onions"],["1 tsp","sesame seeds","sesame seeds",1],["","rice to serve","rice"]],
+s:["Mix the soy sauce, brown sugar, sesame oil, gochujang, oyster sauce, hoisin, ginger and garlic in a bowl.","Add the beef and most of the spring onions. Mix well and marinate for at least 30 minutes, or overnight.","Heat a large pan on high with a little oil until very hot.","Cook the beef in batches so it sears rather than stews, 2 to 3 minutes per batch.","Serve on rice, topped with the rest of the spring onions and sesame seeds."],
+n:"Freezer trick: bag the raw beef in 250g portions WITH the marinade and freeze flat. Defrost overnight in the fridge and it's ready to cook."},
+
+{id:"steak-mash",name:"Steak, Garlic Mash and Mushroom Sauce",cat:"Mains",time:45,serves:2,tags:["high protein"],kit:"Heavy frying pan or skillet, saucepan",src:"NishatCooks",
+i:[["2","sirloin steaks","steak"],["1 pinch","Cajun seasoning","cajun"],["1 tbsp","butter (for the steak)","butter"],["3 cloves","garlic, smashed (for the steak)","garlic"],["1 sprig","rosemary","rosemary",1],["2 large","potatoes","potatoes"],["3 cloves","garlic, charred over the flame (for the mash)","garlic"],["40g","butter (for the mash)","butter"],["40ml","milk or cream","milk"],["1 handful","chives, chopped","chives"],["200g","chestnut mushrooms","mushrooms"],["2 cloves","garlic (for the sauce)","garlic"],["250ml","double cream","double cream"],["1 tsp","onion powder","onion powder"],["2 tbsp","fresh parsley (chimichurri)","parsley"],["2/3 tbsp","red chilli, finely chopped","red chillies"],["1 to 2 tsp","fresh oregano (or 1 tsp dried)","oregano"],["1 tsp","lemon juice or vinegar","lemon"],["3/4 tbsp","olive oil",""],["","green beans to serve","green beans",1]],
+s:["Peel and quarter the potatoes. Boil in salted water for 20 to 25 minutes until soft.","Chimichurri: finely chop the parsley, 2 tbsp garlic, chilli and oregano. Mix with salt, pepper, olive oil and lemon juice. Leave to sit.","Char 3 peeled garlic cloves over the gas flame (hold with a fork), then chop.","Drain the potatoes. Mash with the charred garlic, butter, milk, 2 tsp salt and pepper. Push through a sieve if you want it smooth, then stir in the chives.","Season the steaks with salt, pepper and Cajun. Heat oil in the pan on high, but not the very highest setting.","Sear the steak for 3 minutes. Flip, add the butter, smashed garlic and rosemary.","Tilt the pan and spoon the butter over the steak for 3 to 4 minutes. Rest it for 5 minutes and sprinkle with salt.","In the same pan, cook the chopped mushrooms and garlic with the onion powder, salt and pepper for 4 minutes. Add the cream and let it reduce on medium heat.","Steam the green beans over boiling water for 4 to 5 minutes.","Slice the steak and serve with the mash, mushroom sauce and chimichurri."],
+n:"Timings are for medium rare on a steak about 2cm thick. Add a minute per side for medium."},
+
+{id:"air-fryer-paprika-thighs",name:"Air Fryer Paprika Chicken Thighs with Potatoes",cat:"Air fryer",time:40,serves:2,tags:["air fryer","high protein","lower carb"],kit:"Air fryer",
+i:[["4 to 6","bone in, skin on chicken thighs","chicken thighs"],["400g","baby potatoes, halved","potatoes"],["2 tsp","smoked paprika","paprika"],["1 tsp","garlic powder","garlic powder"],["1 tsp","onion powder","onion powder"],["1/2 tsp","cumin","cumin"],["1/2 tsp","chilli powder","chilli powder"],["1 tsp","dried oregano or mixed herbs","oregano"],["1 tbsp","lemon juice","lemon"],["1 tbsp","honey","honey",1],["1 tsp","salt, and black pepper",""],["2 tbsp","olive oil",""]],
+s:["Pat the chicken dry with kitchen paper. Dry skin is what makes it crispy.","Mix all the spices, salt, oil and lemon juice into a paste. Rub it all over the chicken, including under the skin.","Toss the potatoes in a little oil, salt and a pinch of paprika.","Put the potatoes in the air fryer at 200°C for 10 minutes.","Add the chicken skin side down on top. Cook at 190°C for 12 minutes.","Flip the chicken skin side up. Brush with the honey if using. Cook for another 10 to 12 minutes until the skin is crisp and the juices run clear (75°C inside).","Rest for 5 minutes before eating so it stays juicy."],
+n:"Marinating for a few hours or overnight makes a big difference. For lower carb, swap the potatoes for broccoli added for the last 8 minutes."},
+
+{id:"prawn-linguine",name:"Spicy Prawn Linguine",cat:"Pasta",time:25,serves:2,tags:["quick"],kit:"Large frying pan, pot",src:"Georgia Salamat",
+i:[["1 large","shallot","shallot"],["1","red chilli, seeds removed","red chillies"],["2 cloves","garlic","garlic"],["250g","cherry tomatoes","cherry tomatoes"],["150g","prawns","prawns"],["1 small bunch","parsley","parsley"],["200g","linguine","linguine"],["25g","butter","butter"],["1/4","lemon (zest and juice)","lemon"],["","olive oil, salt, pepper",""]],
+s:["Finely dice the shallot, chilli and garlic. Cut the tomatoes into eighths.","Cut the parsley stalks from the leaves. Chop the leaves and set aside, then finely chop the stalks.","Heat a little olive oil on medium high. Cook the shallot, chilli, garlic and parsley stalks for a couple of minutes.","Add the tomatoes with a good pinch of salt and simmer for about 10 minutes.","Meanwhile, cook the linguine in salted boiling water for about 10 minutes until al dente. Keep a mug of pasta water.","Add the prawns to the tomatoes and cook for a couple of minutes until fully pink.","Add the lemon zest, a squeeze of lemon, a splash of pasta water, the pasta, butter and parsley leaves. Season well with salt and pepper and toss.","Finish with extra parsley, black pepper, lemon zest and a drizzle of olive oil."]},
+
+{id:"adana",name:"Adana Kebabs with Cacik and Sumac Onions",cat:"Mains",time:30,serves:4,tags:["high protein","lower carb"],kit:"Food processor, baking tray",src:"mommycooks3",
+i:[["1kg","lamb mince (or beef, or a mix)","lamb mince"],["2","onions","onion"],["1","red pepper","red pepper"],["6 cloves","garlic","garlic"],["1 handful","parsley","parsley"],["2 tbsp","red pepper paste (or tomato puree)","red pepper paste"],["2 tsp each","paprika, cumin, pul biber (or chilli flakes), salt and pepper","paprika"],["500g","thick Greek yogurt (cacik)","greek yogurt"],["1 large","cucumber, grated and squeezed","cucumber"],["1 tsp","dried mint","dried mint"],["1 tbsp","lemon juice","lemon"],["1 tbsp","dill, chopped","dill",1],["1","red onion (salad)","red onion"],["2","tomatoes (salad)","tomatoes"],["1 heaped tsp","sumac","sumac"],["","pomegranate or pomegranate molasses","pomegranate",1]],
+s:["Heat the oven to gas mark 7 to 8.","Blitz the onions, red pepper, garlic and parsley in the food processor until finely chopped. Squeeze out the excess liquid.","In a large bowl, mix with the mince, pepper paste and spices. Knead until the mixture turns tacky and sticks to the bowl.","Press it into an even layer on an oiled baking tray. Use a spatula to divide it into long strips. Drizzle with olive oil.","Bake for 15 to 18 minutes until browned and sizzling.","Cacik: mix the yogurt, 1 crushed garlic clove, cucumber, mint, lemon juice, dill, 1 tbsp olive oil and 1/2 tsp salt.","Sumac onions: mix the sliced red onion, tomatoes, a handful of parsley, sumac, 1 tbsp lemon juice, a pinch of salt and chilli flakes. Top with pomegranate."],
+n:"Original says 210°C fan, which is about gas mark 7 to 8. Check at 15 minutes as gas ovens vary."},
+
+{id:"thai-meatball-curry",name:"Thai Red Chicken Meatball Curry",cat:"Curries",time:40,serves:4,tags:["air fryer","freezer","high protein"],kit:"Food processor, large pan",src:"Kausar",
+i:[["750g","chicken mince","chicken mince"],["1 small","red onion (meatballs)","red onion"],["4 cloves","garlic (meatballs)","garlic"],["2","red chillies","red chillies"],["30g","coriander","coriander"],["3 tbsp","Thai red curry paste (2 for meatballs, 1 for sauce)","thai curry paste"],["3 tbsp","breadcrumbs","breadcrumbs"],["1","onion (sauce)","onion"],["400ml tin","coconut milk","coconut milk"],["1 tsp","cornflour","cornflour"],["","spring onions to garnish","spring onions",1],["","rice or noodles to serve","rice"]],
+s:["Blitz the red onion, garlic, chillies and coriander. Mix with the chicken mince, 2 tbsp curry paste, breadcrumbs and 1/2 tsp salt. Rest for at least 1 hour.","Shape into 8 to 10 meatballs.","Pan fry in a little oil until golden, or air fry at 160°C for 10 minutes. They don't need to cook through yet. Freeze at this point if making ahead.","In the same pan, soften the sliced onion and 2 garlic cloves. Add 1 tbsp curry paste and cook until fragrant.","Pour in the coconut milk, add the meatballs and simmer for 10 to 15 minutes.","For a thicker sauce, mix the cornflour with 100ml water, stir it in and simmer for 3 to 4 minutes.","Garnish with coriander and spring onions. Serve with rice or noodles."]},
+
+{id:"simple-chicken-curry",name:"Simple 30 Minute Chicken Curry",cat:"Curries",time:30,serves:4,tags:["quick","high protein"],kit:"Large pan",src:"Zaynah",
+i:[["1 tbsp","ghee","ghee"],["4 cloves and a thumb","garlic and ginger, sliced","garlic"],["","ginger","ginger"],["1 large","red onion, sliced","red onion"],["750g","chicken breast, diced","chicken breast"],["1 tsp","chilli powder","chilli powder"],["1 tsp","garam masala","garam masala"],["1 tsp","salt",""],["1/2 tsp","turmeric","turmeric"],["1/2 tsp","mustard seeds","mustard seeds",1],["1/2 tsp","ground cumin","cumin"],["1/2 tsp","cumin seeds","cumin seeds"],["1 tbsp","tomato puree","tomato puree"],["400g","passata","passata"],["","coriander to finish","coriander",1],["","rice to serve","rice"]],
+s:["Heat the ghee. Add the cumin and mustard seeds and let them sizzle for a few seconds.","Add the garlic and ginger, then the onion. Cook until golden, about 8 minutes.","Add the chicken and cook until it's sealed on all sides.","Add the chilli, garam masala, salt, turmeric and ground cumin. Cook for 2 minutes, adding a splash of water if it sticks.","Stir in the tomato puree, then the passata.","Cover and simmer on low for 15 minutes until the chicken is cooked and the sauce has thickened.","Finish with coriander and serve with rice."],
+n:"The screenshot cut off after the passata, so the method here is filled in. Taste for salt at the end."},
+
+{id:"pakistani-chicken-curry",name:"Easy Pakistani Chicken Curry",cat:"Curries",time:35,serves:3,tags:["quick","cupboard"],kit:"Large pan with lid",src:"londonfoodee",
+i:[["500g","boneless chicken, diced","chicken breast"],["1 large","white onion, diced","onion"],["2 tbsp","yogurt","plain yogurt"],["1/4 cup","oil",""],["1 tsp","chilli powder","chilli powder"],["1/2 tsp","black pepper",""],["1/2 tsp","garlic powder","garlic powder"],["1/2 tsp","ginger powder","ginger powder"],["1/2 tsp","cumin powder","cumin"],["1/2 tsp","coriander powder","ground coriander"],["1/4 tsp","turmeric","turmeric"],["250g","chopped or blended tomatoes","tomatoes"],["3 tbsp","coriander, chopped","coriander",1],["","salt to taste",""]],
+s:["Fry the onion in the oil on medium high until golden brown.","Add the chicken and yogurt.","Add all the spices and salt. Cook out for 3 minutes.","Add the tomatoes.","Cover and cook on low for 20 minutes. Add up to 4 tbsp water if it gets dry.","Garnish with yogurt and coriander."],
+n:"A splash of cream at the end is optional."},
+
+{id:"butter-chicken",name:"Butter Chicken",cat:"Curries",time:60,serves:4,tags:["high protein"],kit:"Grill tray, large pan",src:"seemagetsbaked",
+i:[["800g","chicken thighs, bite sized","chicken thighs"],["250ml","plain yogurt","plain yogurt"],["1 1/2 tbsp + 2 tbsp","garlic, minced","garlic"],["1 tbsp + 1 tbsp","ginger, minced","ginger"],["2 tsp","lemon juice","lemon"],["1 to 2","green chillies","green chillies",1],["2 tsp","garam masala","garam masala"],["1/2 tsp","turmeric","turmeric"],["2 tsp","ground cumin","cumin"],["3 tsp","red chilli powder","chilli powder"],["4 tbsp","ghee (or 3 tbsp butter + 1 tbsp oil)","ghee"],["1 large","onion, sliced","onion"],["1","star anise","star anise",1],["1","cinnamon stick","cinnamon stick",1],["3 to 4","cloves","cloves",1],["1/2 tsp","cumin seeds","cumin seeds"],["1 tsp","ground coriander","ground coriander"],["1 tbsp","tomato puree","tomato puree"],["400g","crushed tinned tomatoes","tinned tomatoes"],["250ml","double cream","double cream"],["2 tbsp","kasoori methi","kasoori methi",1],["","coriander to garnish","coriander",1]],
+s:["Marinade: mix the yogurt, 1 1/2 tbsp garlic, lemon juice, 1 tbsp ginger, green chillies, 1 tsp garam masala, turmeric, 1 tsp cumin, 1 tsp chilli powder and 1 tsp salt. Coat the chicken.","Turn the gas grill to its hottest setting. Grill the chicken for 5 to 6 minutes each side until charred. It doesn't need to cook through.","Heat the ghee and add the cumin seeds, cinnamon and star anise.","When the seeds sizzle, add the onion and cook until browned, 3 to 4 minutes.","Add 2 tbsp garlic and 1 tbsp ginger. Cook for 30 seconds.","Add 1 tsp cumin, 1 tsp garam masala, the coriander, 2 tsp chilli powder, 2 1/2 tsp salt and the tomato puree. Cook for 5 minutes until the paste darkens.","Add the tomatoes and cook on low for 20 to 30 minutes.","Add the chicken with any juices, the cream and the methi. Simmer a few minutes to heat through.","Taste, adjust the seasoning, and garnish with coriander. Serve with rice or protein naan."],
+n:"Air fryer option instead of grilling: 200°C for 12 to 14 minutes, turning halfway."},
+
+{id:"lamb-curry",name:"Lamb Curry",cat:"Curries",time:90,serves:4,tags:["pressure cooker"],kit:"Le Creuset or pressure cooker",
+i:[["800g","lamb, diced (bone in is even better)","lamb"],["3 tbsp","oil or ghee","ghee"],["2","onions, finely sliced","onion"],["1 tbsp","garlic paste","garlic"],["1 tbsp","ginger paste","ginger"],["2","tomatoes, chopped (or 1/2 tin)","tomatoes"],["3 tbsp","plain yogurt","plain yogurt"],["1 tsp","chilli powder","chilli powder"],["1/2 tsp","turmeric","turmeric"],["1 tsp","ground coriander","ground coriander"],["1 tsp","cumin","cumin"],["1 tsp","garam masala","garam masala"],["2","bay leaves","bay leaves",1],["1","cinnamon stick","cinnamon stick",1],["2 to 3","green chillies","green chillies",1],["","coriander to finish","coriander",1]],
+s:["Heat the oil with the bay leaves and cinnamon. Fry the onions on medium until deep golden, about 12 minutes.","Add the garlic and ginger and cook for 1 minute.","Add the lamb and cook on high for 5 minutes until browned.","Add the chilli, turmeric, coriander, cumin and 1 1/2 tsp salt. Cook for 2 minutes.","Add the tomatoes and yogurt. Cook until the oil starts to separate, about 5 minutes.","Le Creuset: add 300ml water, cover and simmer on low for 1 hour 15 minutes, stirring now and then. Pressure cooker: add 200ml water and cook on high pressure for 25 minutes, then release naturally.","Add the green chillies and garam masala. Cook uncovered for 5 minutes to thicken. Finish with coriander."]},
+
+{id:"katsu-curry",name:"Chicken Katsu Curry",cat:"Curries",time:40,serves:2,tags:["air fryer"],kit:"Air fryer, saucepan, Nutribullet",
+i:[["2","chicken breasts, butterflied and flattened","chicken breast"],["50g","flour","flour"],["1","egg, beaten","eggs"],["80g","panko breadcrumbs","breadcrumbs"],["1","onion, chopped","onion"],["1","carrot, chopped","carrot"],["2 cloves","garlic","garlic"],["1 tsp","ginger, grated","ginger"],["2 tbsp","mild curry powder","curry powder"],["1 tbsp","flour (sauce)","flour"],["400ml","chicken stock","stock cubes"],["1 tbsp","soy sauce","soy sauce"],["1 tbsp","honey","honey"],["1 tsp","rice vinegar or lemon juice","rice vinegar"],["","rice to serve","rice"]],
+s:["Sauce: soften the onion and carrot in a little oil for 8 minutes. Add the garlic and ginger for 1 minute.","Stir in the curry powder and 1 tbsp flour and cook for 1 minute.","Slowly add the stock, stirring. Add the soy sauce and honey. Simmer for 15 minutes.","Blitz the sauce smooth in the Nutribullet (let it cool a little first). Stir in the vinegar and season.","Meanwhile, season the chicken. Coat in flour, then egg, then panko.","Spray or brush with oil. Air fry at 200°C for 12 to 14 minutes, turning halfway, until golden and cooked through.","Slice the chicken and serve on rice with the sauce poured over."]},
+
+{id:"million-dollar-spaghetti",name:"Million Dollar Spaghetti",cat:"Pasta",time:60,serves:6,tags:["batch cook"],kit:"Large baking dish, two pans",src:"Zae Camara",
+i:[["500g","beef mince","beef mince"],["250g","spicy halal beef sausage, skins removed","beef sausage"],["2 tbsp","sofrito","sofrito",1],["1 sachet","Sazón","sazon",1],["1 tsp each","black pepper, paprika, chilli powder, oregano, parsley","paprika"],["1 jar (500g)","red pasta sauce","pasta sauce"],["1 cup","reserved pasta water",""],["500g","spaghetti","spaghetti"],["50g","butter (white sauce)","butter"],["300ml","double cream (white sauce)","double cream"],["50g","Parmesan, grated","parmesan"],["100g","Gouda, grated","gouda"],["100g","white sharp cheddar, grated","cheddar"],["100g","extra sharp white cheddar (topping)","cheddar"],["150g","mozzarella, grated","mozzarella"]],
+s:["Heat the oven to gas mark 4.","Cook the spaghetti, keeping 1 cup of pasta water.","Brown the mince and sausage, breaking them up.","Season with the sofrito, pepper, Sazón, paprika, chilli powder, oregano and parsley.","Stir in the pasta sauce and the pasta water. Simmer until combined.","White sauce: melt the butter, add the cream and warm through. Take off the heat and stir in the Parmesan, Gouda and cheddar until smooth.","Put the spaghetti in a baking dish. Pour over the white sauce and mix until coated.","Spoon the meat sauce over the top. Sprinkle with the cheddar and mozzarella.","Cover with foil and bake at gas mark 4 for 15 minutes.","Uncover, turn up to gas mark 5 and bake for 15 more minutes until golden and bubbling."],
+n:"The original white sauce lists only butter and cheese. The cream is added so it pours. Original oven temps: 350°F is gas mark 4, 375°F is gas mark 5."},
+
+{id:"salmon-spinach-spaghetti",name:"Salmon and Spinach Spaghetti",cat:"Pasta",time:20,serves:1,tags:["quick","high protein"],kit:"Frying pan, pot",
+i:[["100g","salmon, skin off","salmon"],["60g","spaghetti","spaghetti"],["45ml","half fat crème fraîche","creme fraiche"],["2 handfuls","spinach","spinach"],["1 clove","garlic","garlic"],["1/2","lemon","lemon"],["1/2 tsp","thyme","thyme"],["","salt and black pepper",""]],
+s:["Cook the spaghetti in salted water. Keep a splash of pasta water.","Season the salmon with salt, pepper and thyme. Pan fry in a little oil for 3 to 4 minutes each side, then flake into chunks.","In the same pan, soften the garlic for 30 seconds. Add the spinach and let it wilt.","Stir in the crème fraîche, a squeeze of lemon and a splash of pasta water.","Add the spaghetti and salmon. Toss gently and season."],
+n:"About 492 calories, 32g protein per portion."},
+
+{id:"coconut-lime-salmon",name:"Coconut Lime Salmon",cat:"Fish",time:25,serves:2,tags:["quick"],kit:"Large frying pan",
+i:[["2 to 4","salmon fillets","salmon"],["2 tbsp","olive oil",""],["3 cloves","garlic, minced","garlic"],["2 tsp","ginger, minced","ginger"],["1 tbsp","light brown sugar","brown sugar"],["1 to 2 tbsp","chilli paste","chilli paste"],["400ml tin","coconut milk","coconut milk"],["1 tbsp","fish sauce or soy sauce","soy sauce"],["1","lime (zest and 1 tbsp juice)","lime"],["","coriander and red chilli to garnish","coriander",1],["","rice or vermicelli noodles","rice"]],
+s:["Season the salmon with salt and pepper.","Heat the oil on medium high. Sear the salmon for 1 minute each side, keeping it raw inside. Set aside.","Turn to medium. Cook the garlic and ginger for 2 minutes.","Add the sugar and let it caramelise for 20 to 30 seconds.","Add the chilli paste and cook for 1 minute.","Pour in the coconut milk and stir. Add the fish or soy sauce.","Return the salmon and cook on low for 5 minutes until cooked through.","Remove the salmon. Add the lime zest and juice and simmer until thickened, about 5 minutes. Taste and adjust.","Serve with rice or noodles, garnished with coriander, chilli and lime."]},
+
+{id:"coconut-milk-chicken",name:"Coconut Lime Chicken",cat:"Mains",time:30,serves:3,tags:["lower carb","high protein"],kit:"Large frying pan",
+i:[["2 to 4","chicken breasts, sliced in half if thick","chicken breast"],["1 tsp","smoked paprika","paprika"],["1 tsp","salt",""],["1/4 tsp","black pepper",""],["1","onion, chopped","onion"],["2 cloves","garlic, grated","garlic"],["1/2 tbsp","ginger, grated","ginger"],["1/2","red chilli, finely chopped","red chillies"],["3","limes (zest and juice)","lime"],["1/2 cup","chicken stock","stock cubes"],["270ml","coconut milk","coconut milk"],["1 tbsp","fish sauce (or soy sauce)","soy sauce"],["","cauliflower rice to serve","cauliflower",1],["","coriander","coriander",1]],
+s:["Rub both sides of the chicken with the paprika, salt and pepper.","Fry in oil until golden on both sides. Remove from the pan.","Add a little more oil and cook the onion until soft.","Add the garlic, ginger, chilli and lime zest. Cook for 1 minute until fragrant.","Stir in the stock, coconut milk and fish sauce. Once simmering, add the lime juice.","Return the chicken and cook 5 to 8 minutes each side.","Slice and serve on cauliflower rice with the sauce, coriander, chilli and lime."]},
+
+{id:"chicken-and-rice",name:"One Pot Chicken and Rice",cat:"Rice",time:50,serves:4,tags:["one pot"],kit:"Le Creuset or large pan with lid",
+i:[["2 cups","basmati rice, washed and soaked","rice"],["3 or 4","chicken thighs","chicken thighs"],["1","onion","onion"],["1","red pepper","red pepper"],["5 cloves","garlic","garlic"],["1 tsp","chilli powder","chilli powder"],["1 tsp","cumin","cumin"],["1 tbsp","allspice","allspice"],["1/4 tsp","ground coriander","ground coriander"],["1 tsp","Cajun","cajun"],["2 tsp","salt",""],["2","chicken stock cubes","stock cubes"]],
+s:["Mix the spices and salt. Use half to marinate the chicken with a drizzle of oil.","Fry the chicken in 2 tbsp oil for 6 to 7 minutes each side. Remove.","Add the onion and pepper. Sauté until the onion is golden and the pepper is soft.","Add the garlic and the rest of the spices, with a little water if dry. Cook a few minutes.","Add the drained rice and fry gently for a few minutes without breaking it.","Pour in 2 1/2 cups of stock (made with the cubes).","Put the chicken on top. Cover and cook on low for 30 minutes."]},
+
+{id:"boneless-chicken-rice",name:"Chicken and Rice with Red and White Sauce",cat:"Rice",time:60,serves:3,tags:["high protein"],kit:"Nutribullet, frying pan, pot",
+i:[["500g","boneless chicken thighs","chicken thighs"],["2 cloves","garlic, minced","garlic"],["1/2 tsp each","cumin, ground coriander, paprika","cumin"],["1.5 cups","rice, soaked 30 minutes","rice"],["1/2 tsp","turmeric","turmeric"],["1","chicken stock cube","stock cubes"],["5 to 6","dried green chillies (red sauce)","dried chillies"],["5 cloves","garlic (red sauce)","garlic"],["1 small bunch","coriander, mainly stems","coriander"],["1 wedge","lemon","lemon"],["2 tsp","sugar","sugar"],["1 tsp + 1 tsp","vinegar","vinegar"],["2 tbsp","mayo (white sauce)","mayo"],["2 tbsp","natural yogurt (white sauce)","plain yogurt"],["1 tsp","mustard","mustard"],["1 tbsp","parsley and coriander, chopped","parsley",1]],
+s:["Red sauce: soak the dried chillies in boiling water for 15 to 20 minutes. Blitz with the garlic, coriander, lemon, 1/2 tsp salt, sugar, 1 tsp vinegar, 1 tsp paprika, 1/2 tsp cumin and 1.5 tbsp oil. Add 1 tbsp yogurt if it's too spicy.","White sauce: mix the mayo, yogurt, mustard, 1 minced garlic clove, 1/4 tsp each salt, pepper and paprika, the herbs, lemon, 1 tsp vinegar and 1 to 2 tbsp water. Chill.","Marinate the chicken with the garlic, spices, 1/2 tsp salt and 2 tbsp red sauce, as long as you can.","Sear the chicken in ghee on medium, about 7 minutes each side. Rest, then chop.","Rice: heat 1 tbsp ghee, add the drained rice with the turmeric, 1/2 tsp cumin, stock cube and 3/4 tsp salt. Sauté a few minutes, then add 2.5 cups water.","Cover and simmer. When most of the water has gone, turn to low and steam for 15 minutes.","Serve the chicken on the rice with both sauces."]},
+
+{id:"meat-pilau",name:"Meat Pilau",cat:"Rice",time:180,serves:6,tags:["weekend"],kit:"Large heavy pan with lid, tea towel",
+i:[["800g to 1kg","mutton or lamb","lamb"],["3 tbsp + 1/2 tbsp","vegetable oil",""],["1 heaped tbsp + 1 tbsp","ghee","ghee"],["2","white onions","onion"],["1 tsp each","garlic and ginger (or block)","garlic"],["2 to 3","bay leaves","bay leaves"],["2","cinnamon sticks","cinnamon stick"],["15","black peppercorns","peppercorns"],["3","cardamom pods","cardamom"],["1 tsp","turmeric","turmeric"],["1 tsp","cumin","cumin"],["1.5 tsp","ground coriander","ground coriander"],["1.5 tsp","curry powder","curry powder"],["3 to 5","green chillies","green chillies"],["2.5 mugs","basmati rice","rice"]],
+s:["Put the meat with the oil, ghee, onions, garlic, ginger, whole spices, ground spices and a large pinch of salt in a pan. Cook for 10 minutes, stirring, to brown the meat.","Cover and cook on medium for 20 minutes. Stir, then simmer on low with the lid on for about an hour until the liquid reduces. Stir every 20 minutes.","Add a mug of water, bring to the boil, then simmer on low for another hour until tender and the sauce has fully reduced. Stir so it doesn't burn.","Wash the rice and soak for 30 minutes. Drain.","Heat 1/2 tbsp oil and 1 tbsp ghee. Fry the rice for 2 to 3 minutes and set aside.","Put the meat pan back on. Add 2.75 mugs of boiling water and the chillies. Add the rice and stir on medium high until the water is absorbed.","Turn off the heat. Cover with a tea towel, then the lid, folding the towel up over the lid.","Cook on the lowest flame for 20 minutes. Rest 10 minutes off the heat, then fluff and serve."],
+n:"Save time with the pressure cooker for the meat: cook steps 1 to 3 on high pressure for 30 minutes, then reduce with the lid off."},
+
+{id:"nandos-chicken",name:"Nando's Style Peri Peri Chicken",cat:"Mains",time:60,serves:4,tags:["air fryer","high protein","lower carb"],kit:"Oven or air fryer, Nutribullet",
+i:[["1kg","chicken thighs or a butterflied chicken","chicken thighs"],["2","red peppers, halved","red pepper"],["2 medium","onions, halved","onion"],["6 to 7","red chillies","red chillies"],["6 to 7 cloves","garlic","garlic"],["3 tbsp","lemon juice","lemon"],["3 tbsp","oil",""],["1 tsp each","salt and pepper",""],["1 tsp","dried thyme","thyme"],["1 1/2 tbsp","paprika","paprika"],["","ciabatta rolls (garlic bread)","ciabatta",1],["","butter and parsley (garlic bread)","butter",1]],
+s:["Heat the oven to gas mark 6. Roast the peppers, onions, chillies and garlic with a drizzle of oil for 25 to 30 minutes until soft and charred.","Blitz the roasted veg with the lemon juice, oil, salt, pepper, thyme and paprika.","Marinate the chicken in half the sauce overnight. Keep the rest for serving.","Cook the chicken at gas mark 6 for 35 to 40 minutes, or air fry at 190°C for 22 to 25 minutes, turning halfway, until cooked through.","Garlic bread: mash butter with garlic and parsley, spread on halved ciabatta and bake at gas mark 6 for 8 minutes.","Serve with the extra sauce."]},
+
+{id:"chicken-wings",name:"Buffalo Chicken Wings",cat:"Air fryer",time:35,serves:2,tags:["air fryer"],kit:"Air fryer or deep pan",
+i:[["0.5kg","chicken wings","chicken wings"],["150ml","buttermilk","buttermilk"],["0.5 tbsp","lemon juice","lemon"],["1 tsp + 0.5 tsp","paprika","paprika"],["0.75 tsp + 0.5 tsp","Cajun","cajun"],["0.75 tsp + 0.5 tsp","all purpose seasoning","all purpose seasoning"],["0.5 tsp + 0.5 tsp","chilli powder","chilli powder"],["0.5 tsp + 0.5 tsp","onion and garlic powder","garlic powder"],["0.25 tsp","mixed herbs","mixed herbs",1],["75g","flour","flour"],["37.5g","cornflour","cornflour"],["1/2 bottle","Frank's buffalo sauce","franks"],["1 tbsp","honey","honey"],["1 tsp","chilli flakes","chilli flakes"],["1 tsp","butter","butter"]],
+s:["Marinate the wings in the buttermilk, lemon and first set of spices for at least 2 hours or overnight.","Mix the flour, cornflour and second set of spices. Coat the wings twice.","Deep fry on medium high for about 6 minutes, or air fry at 200°C for 20 to 22 minutes (spray with oil, shake halfway).","Simmer the Frank's, honey, chilli flakes and butter for about 5 minutes.","Toss the wings in the sauce and sprinkle with herbs."]},
+
+{id:"protein-naan",name:"High Protein Garlic Naan",cat:"Sides",time:25,serves:4,tags:["quick","high protein","cupboard"],kit:"Frying pan",
+i:[["2 cups (250g)","self raising flour","self raising flour"],["1 cup (250g)","Greek yogurt (0% for more protein)","greek yogurt"],["1/2 tsp","salt",""],["2 cloves","garlic, grated","garlic"],["1 tbsp","butter, melted","butter"],["2 tbsp","fresh coriander, chopped","coriander",1]],
+s:["Mix the flour, yogurt and salt into a soft dough. Add a little more flour if sticky.","Knead for 1 minute, then split into 4 balls.","Roll each out to about 5mm thick.","Cook in a dry hot pan for 1 to 2 minutes each side until puffed and charred in spots.","Mix the melted butter, garlic and coriander. Brush over the hot naans."],
+n:"About 10g protein per naan. You can mix the garlic and coriander into the dough instead."},
+
+{id:"chicken-ramen",name:"Chicken Ramen with Soy Eggs",cat:"Rice",time:35,serves:2,tags:["high protein"],kit:"Large pot, frying pan",
+i:[["2 nests (about 150g)","ramen or egg noodles","ramen noodles"],["2","chicken thighs, boneless","chicken thighs"],["1 litre","chicken stock (2 stock cubes)","stock cubes"],["3 cloves","garlic, grated","garlic"],["1 thumb","ginger, grated","ginger"],["3 tbsp","soy sauce","soy sauce"],["1 tbsp","miso paste (makes it richer)","miso paste",1],["1 tsp","sesame oil","sesame oil"],["1 tsp","sugar or honey","sugar"],["2","soy marinated eggs (see Ramen Eggs), or soft boiled eggs","eggs"],["2","pak choi, halved (or 2 handfuls spinach)","pak choi",1],["3","spring onions, sliced","spring onions"],["1 tsp","chilli oil or chilli flakes","chilli flakes",1],["1 tsp","sesame seeds","sesame seeds",1],["","sweetcorn or mushrooms","mushrooms",1]],
+s:["Make the eggs first if you haven't. Soy marinated eggs from the night before are best, but 6 minute 30 second soft boiled eggs also work.","Season the chicken with salt, pepper and a splash of soy. Fry in a little oil on medium for 5 to 6 minutes each side until cooked. Rest, then slice.","Broth: in the pot, soften the garlic and ginger in 1 tsp sesame oil for 1 minute.","Add the stock, soy sauce and sugar. Bring to a simmer for 10 minutes so the flavours come together.","Turn the heat down. Mix the miso with a ladle of broth until smooth, then stir it back in. Don't boil it after this. Taste and add more soy if needed.","Drop the pak choi into the broth for the last 2 minutes.","Cook the noodles in a separate pan of boiling water following the packet, usually 3 to 4 minutes. Drain.","Build the bowls: noodles first, then pour over the hot broth. Top with the sliced chicken, pak choi, halved eggs, spring onions, sesame seeds and chilli oil."],
+n:"Spicy version: stir 1 tbsp gochujang into the broth with the miso. Cook the noodles separately so they don't go starchy and soak up all the broth."},
+
+{id:"ramen-eggs",name:"Ramen Eggs (for the ramen)",cat:"Sides",time:15,serves:6,tags:["make ahead","high protein","quick"],kit:"Small pan, jar or bowl",
+i:[["6","eggs","eggs"],["1/2 cup","soy sauce","soy sauce"],["1/2 cup","water",""],["2 tbsp","sugar or honey","sugar"],["1 tbsp","rice vinegar","rice vinegar"],["2 cloves","garlic, sliced","garlic"],["2","spring onions, sliced","spring onions",1],["1","red chilli, sliced","red chillies",1],["1 tsp","sesame seeds","sesame seeds",1]],
+s:["Mix the soy sauce, water, sugar, vinegar, garlic, spring onion, chilli and sesame seeds in a jar.","Bring a pan of water to the boil. Lower in the eggs from the fridge and boil for exactly 6 minutes 30 seconds for jammy yolks.","Move straight into iced water for 5 minutes, then peel.","Put the eggs in the marinade, fully covered. Chill for at least 4 hours, ideally overnight.","They keep 3 to 4 days in the fridge. Eat with rice, noodles, or on their own."],
+n:"Made without mirin, so there's no alcohol. The vinegar and sugar give the same sweet tang."},
+
+{id:"kodiak-pancakes",name:"Kodiak Protein Pancakes",cat:"Breakfast",time:10,serves:1,tags:["quick","high protein","cupboard"],kit:"Non stick pan",src:"Muna's Kitchen",
+i:[["63g (1/2 cup)","Kodiak pancake mix","kodiak"],["80ml (1/3 cup)","milk","milk"],["1 tsp","brown sugar or sweetener","brown sugar"],["1/2 tsp","vanilla","vanilla"],["1 dash","cinnamon","cinnamon"],["","berries to serve","berries",1]],
+s:["Whisk everything together and rest for 2 minutes.","Heat a non stick pan on medium low with a little butter.","Pour in about 3 pancakes. Flip when bubbles appear, after about 2 minutes.","Cook 1 more minute and serve with berries."]},
+
+{id:"buttermilk-pancakes",name:"Cinnamon Roll Buttermilk Pancakes",cat:"Breakfast",time:25,serves:2,tags:["weekend"],kit:"Non stick pan, piping bag or zip bag",
+i:[["1 cup (155g)","plain flour","flour"],["3 tbsp (15g)","sugar","sugar"],["1 tsp","baking powder","baking powder"],["1/2 tsp","bicarbonate of soda","bicarb"],["1/2 tsp","salt",""],["220ml","buttermilk (or milk + 2 tbsp vinegar)","buttermilk"],["1 large","egg","eggs"],["4 tbsp (56g)","melted butter, split","butter"],["40g","light brown sugar","brown sugar"],["2 tsp","ground cinnamon","cinnamon"],["80g","cream cheese, softened","cream cheese"],["1 tsp","vanilla extract","vanilla"],["2 tbsp","icing sugar","icing sugar"]],
+s:["Mix the flour, sugar, baking powder, bicarb and salt in one bowl.","Mix the buttermilk, egg and 2 tbsp melted butter in another. Combine both, with a few lumps left.","Cinnamon swirl: mix 2 tbsp melted butter, the brown sugar, cinnamon and 1 tbsp of the batter. Put in a zip bag and snip the corner.","Heat the pan on medium. Add a scoop of batter and pipe a cinnamon swirl on top.","Flip when bubbles form and cook until golden.","Topping: beat the cream cheese, vanilla and icing sugar until smooth. Drizzle over."]},
+
+{id:"tiramisu-oats",name:"Tiramisu Overnight Oats",cat:"Breakfast",time:5,serves:1,tags:["make ahead","high protein","quick"],kit:"Jar",
+i:[["50g","oats","oats"],["100g","Greek yogurt","greek yogurt"],["80ml","milk","milk"],["1 shot (or 1 tsp instant + 2 tbsp hot water)","coffee, cooled","coffee"],["1 tsp","honey","honey"],["1/2 tsp","vanilla","vanilla"],["1 tbsp","cocoa powder for the top","cocoa"],["1 scoop","vanilla protein powder","protein powder",1]],
+s:["Mix the oats, milk, coffee, honey, vanilla and half the yogurt (and protein powder if using).","Put in a jar and spread the rest of the yogurt on top.","Dust with cocoa, cover and chill overnight."]},
+
+{id:"biscoff-leche",name:"Biscoff Tres Leches Cake",cat:"Sweet",time:60,serves:10,tags:["weekend"],kit:"Baking tray, straw",
+i:[["1 box","vanilla cake mix (plus what the box asks for)","cake mix"],["2 to 3 tbsp + 1/2 cup","Biscoff spread","biscoff"],["290ml","evaporated milk","evaporated milk"],["230ml","milk","milk"],["130ml","condensed milk","condensed milk"],["1.5 cups","double cream","double cream"],["1 tbsp","sugar","sugar"],["","Biscoff biscuits, crushed","biscoff biscuits"]],
+s:["Heat the oven to gas mark 4. Make the cake batter, pour into the tray and swirl in 2 to 3 tbsp Biscoff spread.","Bake following the box time, usually 25 to 30 minutes. Cool.","Whisk the evaporated milk, milk, condensed milk and 1/2 cup Biscoff until smooth.","Trim the top of the cake and poke holes all over with a straw. Pour the milk mix over.","Whip the cream with the sugar and a drizzle of Biscoff. Spread on top.","Sprinkle with crushed biscuits. Chill for at least 2 hours."]},
+
+{id:"shakshuka",name:"Spicy Shakshuka",cat:"Breakfast",time:20,serves:2,tags:["quick","cupboard","lower carb"],kit:"Frying pan with lid",
+i:[["4","eggs","eggs"],["1","onion, sliced","onion"],["1","red pepper, sliced","red pepper"],["2 cloves","garlic","garlic"],["400g tin","chopped tomatoes","tinned tomatoes"],["1 tsp","cumin","cumin"],["1 tsp","paprika","paprika"],["1/2 tsp","chilli flakes","chilli flakes"],["","feta or coriander to finish","coriander",1],["","bread or protein naan","bread",1]],
+s:["Soften the onion and pepper in oil for 6 to 8 minutes.","Add the garlic and spices for 1 minute.","Add the tomatoes with salt and simmer for 8 minutes until thick.","Make 4 dips and crack in the eggs. Cover and cook on low for 5 to 7 minutes until the whites set.","Finish with coriander and serve with bread."]},
+
+{id:"garlic-chilli-pasta",name:"Garlic Chilli Pasta",cat:"Pasta",time:15,serves:1,tags:["quick","cupboard"],kit:"Pot, frying pan",
+i:[["100g","spaghetti","spaghetti"],["4 cloves","garlic, thinly sliced","garlic"],["1/2 tsp","chilli flakes","chilli flakes"],["3 tbsp","olive oil",""],["1 tbsp","butter","butter",1],["","Parmesan","parmesan",1],["","parsley","parsley",1],["","lemon","lemon",1]],
+s:["Cook the spaghetti in well salted water. Keep a mug of pasta water.","Gently heat the olive oil with the garlic on low until just golden, 3 to 4 minutes. Add the chilli flakes.","Add the drained pasta, butter and a good splash of pasta water. Toss hard until glossy.","Finish with Parmesan, parsley and a squeeze of lemon."],
+n:"Add a tin of tuna or some prawns for protein."},
+
+{id:"air-fryer-salmon",name:"Air Fryer Honey Garlic Salmon",cat:"Fish",time:15,serves:2,tags:["quick","air fryer","lower carb","high protein"],kit:"Air fryer",
+i:[["2","salmon fillets","salmon"],["1 tbsp","soy sauce","soy sauce"],["1 tbsp","honey","honey"],["2 cloves","garlic, grated","garlic"],["1 tsp","sesame oil","sesame oil",1],["1/2 tsp","chilli flakes","chilli flakes",1],["","green beans or broccoli","green beans",1]],
+s:["Mix the soy sauce, honey, garlic, sesame oil and chilli.","Brush over the salmon.","Air fry at 200°C for 8 to 10 minutes. Brush with the rest of the glaze halfway.","Serve with green veg for a low carb plate, or rice."]}
+];
+
+const PANTRY = {
+ "Meat and fish":["chicken thighs","chicken breast","chicken wings","chicken mince","beef mince","lamb mince","lamb","steak","bulgogi beef","beef sausage","salmon","prawns","tuna","eggs"],
+ "Fridge":["milk","butter","ghee","double cream","greek yogurt","plain yogurt","creme fraiche","buttermilk","cream cheese","parmesan","cheddar","mozzarella","gouda","mayo"],
+ "Fresh":["pak choi","onion","red onion","shallot","garlic","ginger","spring onions","red pepper","red chillies","green chillies","tomatoes","cherry tomatoes","potatoes","carrot","mushrooms","spinach","green beans","cucumber","cauliflower","lemon","lime","coriander","parsley","chives","dill","oregano","rosemary","berries","pomegranate","ciabatta","bread"],
+ "Cupboard":["rice","spaghetti","linguine","ramen noodles","miso paste","oats","flour","self raising flour","cornflour","breadcrumbs","sugar","brown sugar","icing sugar","honey","tinned tomatoes","passata","tomato puree","pasta sauce","coconut milk","stock cubes","soy sauce","oyster sauce","hoisin","sesame oil","gochujang","thai curry paste","chilli paste","red pepper paste","rice vinegar","vinegar","mustard","franks","kodiak","coffee","cocoa","vanilla","baking powder","bicarb","biscoff","biscoff biscuits","cake mix","evaporated milk","condensed milk","sofrito","sazon","sesame seeds","dried chillies","protein powder"],
+ "Spices":["paprika","chilli powder","chilli flakes","cumin","cumin seeds","ground coriander","turmeric","garam masala","curry powder","garlic powder","onion powder","ginger powder","cajun","all purpose seasoning","allspice","mixed herbs","thyme","dried mint","sumac","cinnamon","cinnamon stick","star anise","cloves","cardamom","bay leaves","peppercorns","mustard seeds","kasoori methi"]
+};
+
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ALLKEYS=new Set(Object.values(PANTRY).flat());
+let state={have:new Set([...PANTRY.Spices,"rice","flour","sugar","soy sauce","garlic","onion"]),plan:[],got:[],custom:[]};
+let filter="All", query="", pquery="", ref=null, writeTimer=null, lastWritten="";
+
+function all(){return RECIPES.concat(state.custom)}
+function req(r){return [...new Set(r.i.filter(x=>x[2]&&!x[3]).map(x=>x[2]))]}
+const FLEX=new Set([...PANTRY.Spices,"coriander","parsley","chives","dill","oregano","rosemary","thyme","sesame seeds","chilli flakes","spring onions","lemon","lime","honey","sugar","brown sugar","icing sugar","vanilla","berries","pomegranate","mustard","vinegar","rice vinegar","oyster sauce","hoisin","sesame oil","tomato puree","green chillies","red chillies","dried chillies","chilli paste","miso paste","pak choi","sofrito","sazon","protein powder","cocoa"]);
+const SUBS={"onion":["red onion","shallot"],"red onion":["onion","shallot"],"shallot":["onion","red onion"],"chicken thighs":["chicken breast"],"chicken breast":["chicken thighs"],"spaghetti":["linguine"],"ramen noodles":["spaghetti","linguine"],"linguine":["spaghetti"],"greek yogurt":["plain yogurt"],"plain yogurt":["greek yogurt"],"double cream":["creme fraiche"],"creme fraiche":["double cream","greek yogurt"],"tinned tomatoes":["passata","tomatoes"],"passata":["tinned tomatoes"],"tomatoes":["tinned tomatoes","passata","cherry tomatoes"],"cherry tomatoes":["tomatoes"],"ghee":["butter"],"butter":["ghee"],"garlic":["garlic powder"],"ginger":["ginger powder"],"buttermilk":["milk"],"beef mince":["lamb mince"],"lamb mince":["beef mince"],"self raising flour":["flour"],"lamb":["lamb mince"],"red pepper paste":["tomato puree"],"pasta sauce":["passata","tinned tomatoes"],"bulgogi beef":["steak"],"cheddar":["mozzarella"],"mozzarella":["cheddar"],"gouda":["cheddar"]};
+function analyse(r){
+  const need=[],skip=[],swap={};
+  req(r).forEach(k=>{if(state.have.has(k))return;const s=(SUBS[k]||[]).find(x=>state.have.has(x));if(s){swap[k]=s;return}(FLEX.has(k)?skip:need).push(k)});
+  return {need,skip,swap};
+}
+function missing(r){return analyse(r).need}
+function fmtTime(m){return m>=60?(Math.floor(m/60)+" hr"+(m%60?" "+m%60+" min":"")):m+" min"}
+function gasNote(r){return r.s.join(" ").match(/gas mark [0-9]+( to [0-9]+)?/i)?.[0]}
+
+/* ---------- storage ---------- */
+function snapshot(){return {have:[...state.have],plan:state.plan,got:state.got,custom:state.custom}}
+function apply(d){if(!d)return;state.have=new Set(d.have||[]);state.plan=d.plan||[];state.got=d.got||[];state.custom=d.custom||[];render()}
+function save(){
+  const body=snapshot(); const json=JSON.stringify(body);
+  try{localStorage.setItem("kitchen",json)}catch(e){}
+  
+}
+try{const l=localStorage.getItem("kitchen");if(l)apply(JSON.parse(l))}catch(e){}
+$("#saveState").textContent="Saved on this phone";
+
+/* ---------- navigation ---------- */
+document.querySelectorAll("nav.bottom button").forEach(b=>b.onclick=()=>show(b.dataset.tab));
+function show(t){document.querySelectorAll("nav.bottom button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));["home","recipes","cook","shop"].forEach(v=>$("#view-"+v).hidden=v!==t);window.scrollTo(0,0)}
+
+const CATS=[
+ {f:"Quick",d:"30 minutes or less",t:r=>r.time<=30},
+ {f:"Curries",d:"Chicken, lamb, Thai",t:r=>r.cat==="Curries"},
+ {f:"Rice and noodles",d:"Pilau, bulgogi, ramen",t:r=>r.cat==="Rice"},
+ {f:"Pasta",d:"Linguine, spaghetti",t:r=>r.cat==="Pasta"},
+ {f:"Air fryer",d:"Crispy, low effort",t:r=>r.tags.includes("air fryer")},
+ {f:"Lower carb",d:"Lighter plates",t:r=>r.tags.includes("lower carb")},
+ {f:"High protein",d:"Gym days",t:r=>r.tags.includes("high protein")},
+ {f:"Cupboard",d:"From the cupboard",t:r=>r.tags.includes("cupboard")},
+ {f:"Breakfast",d:"Pancakes, oats, eggs",t:r=>r.cat==="Breakfast"},
+ {f:"Sweet",d:"Treats",t:r=>r.cat==="Sweet"},
+ {f:"Mains",d:"Steak, kebabs, chicken",t:r=>["Mains","Fish","Air fryer","Sides"].includes(r.cat)},
+ {f:"My recipes",d:"Ones you've added",t:r=>!!r.mine}
+];
+function browse(f){filter=f;query="";$("#q").value="";renderRecipes();show("recipes")}
+function renderHome(){
+  const h=new Date().getHours();$("#greet").textContent=(h<12?"Morning":h<18?"Hi":"Evening")+", Lemis";
+  const sorted=all().slice().sort(byClose);const ready=sorted.filter(r=>!missing(r).length);const close=sorted.filter(r=>{const n=missing(r).length;return n>0&&n<=2}).slice(0,4);
+  const row=r=>{const m=missing(r);return `<button data-open="${r.id}">${esc(r.name)}${m.length?` <span style="opacity:.8">· need ${m.map(esc).join(", ")}</span>`:""}</button>`};
+  $("#hero").innerHTML=(ready.length?`<div><div class="big">${ready.length}</div><p>meal${ready.length===1?"":"s"} you can cook right now</p></div><div class="mini">${ready.slice(0,4).map(row).join("")}</div>`:`<div><p style="font-weight:600;font-size:1.15rem">Closest to cooking</p><p>Pick one up on the way home.</p></div>`)
+   +(close.length?`${ready.length?`<p style="font-weight:600;margin-top:4px">Almost there</p>`:""}<div class="mini">${close.slice(0,ready.length?3:4).map(row).join("")}</div>`:"")
+   +`<button class="btn small" data-go="cook">Update my kitchen</button>`;
+  $("#tiles").innerHTML=CATS.map(c=>{const n=all().filter(c.t).length;return n||c.f==="My recipes"?`<button class="tile" data-cat="${c.f}"><b>${c.f}</b><span>${n} · ${c.d}</span></button>`:""}).join("");
+  const plan=state.plan.length;
+  $("#weekPeek").innerHTML=plan?`<button class="card" data-go="shop"><h3>This week: ${plan} meal${plan===1?"":"s"} planned</h3><span class="status st-near">${shopItems().length} to buy</span><span class="meta">Open your shopping list</span></button>`:"";
+}
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)show(g.dataset.go);const c=e.target.closest("[data-cat]");if(c)browse(c.dataset.cat)});
+
+/* ---------- recipes ---------- */
+$("#q").oninput=e=>{query=e.target.value.toLowerCase().trim();renderRecipes()};
+function statusPill(r){const m=missing(r);if(!m.length)return `<span class="status st-ok">Ready to cook</span>`;if(m.length<=2)return `<span class="status st-near">Need ${m.map(esc).join(", ")}</span>`;return `<span class="status st-far">Need ${m.length} things</span>`}
+function byClose(a,b){const x=analyse(a),y=analyse(b);return x.need.length-y.need.length||x.skip.length-y.skip.length||a.time-b.time}
+function card(r,extra){return `<button class="card" data-open="${r.id}"><h3>${esc(r.name)}</h3>${extra??statusPill(r)}<span class="meta"><span>${fmtTime(r.time)}</span><span>Serves ${r.serves}</span></span></button>`}
+function renderRecipes(){
+  const cat=CATS.find(c=>c.f===filter);
+  let list=all().filter(r=>!cat||cat.t(r)).filter(r=>!query||r.name.toLowerCase().includes(query)||r.i.some(x=>x[1].toLowerCase().includes(query)));
+  $("#crumb").innerHTML=cat?`<button class="pill" id="clearCat">${esc(cat.f)} · ${list.length} <span aria-hidden="true">✕</span></button>`:`<span class="hint">All ${list.length} recipes</span>`;
+  const cc=$("#clearCat");if(cc)cc.onclick=()=>{filter="All";renderRecipes()};
+  if(!list.length){$("#recipeList").innerHTML=`<div class="empty">No recipes match. Try another word.</div>`;return}
+  list.sort(byClose);
+  $("#recipeList").innerHTML=list.map(r=>card(r)).join("");
+}
+document.addEventListener("click",e=>{const o=e.target.closest("[data-open]");if(o)openRecipe(o.dataset.open)});
+
+/* ---------- recipe sheet ---------- */
+function openRecipe(id){
+  const r=all().find(x=>x.id===id);if(!r)return;
+  const inPlan=state.plan.includes(id);const gas=gasNote(r);const A=analyse(r);
+  $("#sheetBody").innerHTML=`
+    <button class="back" id="closeSheet">‹ Back</button>
+    <h2>${esc(r.name)}</h2>
+    <div class="facts"><span class="fact"><b>${fmtTime(r.time)}</b></span><span class="fact">Serves <b>${r.serves}</b></span>${gas?`<span class="fact">Oven <b>${esc(gas)}</b></span>`:""}${r.kit?`<span class="fact">${esc(r.kit)}</span>`:""}${r.src?`<span class="fact">From ${esc(r.src)}</span>`:""}</div>
+    <div class="row"><button class="btn" id="planBtn">${inPlan?"Remove from this week":"Add to this week's shop"}</button>${r.mine?`<button class="btn ghost" id="delBtn">Delete recipe</button>`:""}</div>
+    <div class="section-h"><h2 style="font-size:1.15rem">Ingredients</h2><span>${A.need.length?A.need.length+" to get":"Good to go"}</span></div>
+    <ul class="ing">${r.i.map(x=>{const k=x[2];const basic=!k;const hint=!k||state.have.has(k)?"":A.swap[k]?` <span class="opt" style="color:var(--herb)">use ${esc(A.swap[k])}</span>`:(x[3]||FLEX.has(k))?' <span class="opt">can skip</span>':' <span class="opt" style="color:var(--warn)">need</span>';return `<li class="${basic?"basic":""}"><button class="dot" aria-label="I have ${esc(x[1])}" aria-pressed="${k&&state.have.has(k)}" data-k="${esc(k)}"></button><span><span class="q">${esc(x[0])}</span> ${esc(x[1])}${x[3]&&state.have.has(k)?' <span class="opt">optional</span>':""}${hint}</span></li>`}).join("")}</ul>
+    <h2 style="font-size:1.15rem">Method</h2>
+    <ol class="steps">${r.s.map(s=>`<li><span>${esc(s)}</span></li>`).join("")}</ol>
+    ${r.n?`<div class="note">${esc(r.n)}</div>`:""}`;
+  $("#sheet").hidden=false;$("#sheet").scrollTop=0;document.body.style.overflow="hidden";
+  $("#closeSheet").onclick=closeSheet;
+  $("#planBtn").onclick=()=>{togglePlan(id);openRecipe(id)};
+  $("#sheetBody .ing").onclick=e=>{const b=e.target.closest(".dot");if(!b||!b.dataset.k)return;toggleHave(b.dataset.k);openRecipe(id)};
+  const d=$("#delBtn");if(d)d.onclick=()=>{if(d.dataset.sure){state.custom=state.custom.filter(x=>x.id!==id);state.plan=state.plan.filter(x=>x!==id);save();closeSheet();render();toast("Recipe deleted")}else{d.dataset.sure=1;d.textContent="Tap again to delete"}};
+}
+function closeSheet(){$("#sheet").hidden=true;document.body.style.overflow=""}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden)closeSheet()});
+
+/* ---------- kitchen ---------- */
+let openGroup=null;
+function toggleHave(k){state.have.has(k)?state.have.delete(k):state.have.add(k);save();render()}
+$("#pq").oninput=e=>{pquery=e.target.value.toLowerCase().trim();renderPantry()};
+$("#pantry").addEventListener("click",e=>{const s=e.target.closest("[data-spices]");if(s){PANTRY.Spices.forEach(k=>state.have.add(k));save();render();toast("Spices added");return}const b=e.target.closest("[data-k]");if(b)toggleHave(b.dataset.k)});
+$("#pantry").addEventListener("toggle",e=>{if(e.target.open){openGroup=e.target.dataset.g;document.querySelectorAll("#pantry details").forEach(d=>{if(d!==e.target)d.open=false})}else if(openGroup===e.target.dataset.g)openGroup=null},true);
+$("#clearPantry").onclick=e=>{const b=e.target;if(b.dataset.sure){state.have.clear();save();render();b.textContent="Clear everything";delete b.dataset.sure;toast("Kitchen cleared")}else{b.dataset.sure=1;b.textContent="Tap again to clear"}};
+function renderPantry(){
+  $("#pantry").innerHTML=Object.entries(PANTRY).map(([g,items])=>{const f=items.filter(k=>!pquery||k.includes(pquery));if(!f.length)return"";const n=items.filter(k=>state.have.has(k)).length;const open=pquery||openGroup===g;
+   return `<details class="acc" data-g="${g}" ${open?"open":""}><summary>${g}<span>${n} of ${items.length}</span></summary><div class="pantry">${g==="Spices"?`<button class="chip" data-spices="1" style="border-style:dashed">Tick all the usual spices</button>`:""}${f.map(k=>`<button class="chip" aria-pressed="${state.have.has(k)}" data-k="${esc(k)}">${esc(k)}</button>`).join("")}</div></details>`}).join("")||`<div class="empty">Nothing matches "${esc(pquery)}".</div>`;
+  $("#haveCount").textContent=state.have.size+" ticked";
+}
+function renderCook(){
+  const rs=all().map(r=>({r,m:missing(r)}));
+  rs.sort((p,q)=>byClose(p.r,q.r));const ready=rs.filter(x=>!x.m.length), near=rs.filter(x=>x.m.length&&x.m.length<=2);
+  $("#cookResults").innerHTML=`
+    <div class="group" style="margin-top:8px"><div class="section-h"><h2>Ready to cook</h2><span>${ready.length}</span></div>
+    <div class="list">${ready.length?ready.map(x=>card(x.r)).join(""):`<div class="empty">Nothing yet. Tick what you have above and matches appear here.</div>`}</div></div>
+    ${near.length?`<div class="group" style="margin-top:16px"><div class="section-h"><h2>Nearly there</h2><span>missing 1 or 2</span></div><div class="list">${near.map(x=>card(x.r,`<span class="status st-near">Need ${x.m.map(esc).join(", ")}</span>`)).join("")}</div></div>`:""}`;
+}
+
+/* ---------- shopping ---------- */
+function togglePlan(id){state.plan.includes(id)?state.plan=state.plan.filter(x=>x!==id):state.plan.push(id);save();render();toast(state.plan.includes(id)?"Added to this week":"Removed from this week")}
+function shopItems(){
+  const map=new Map();
+  state.plan.forEach(id=>{const r=all().find(x=>x.id===id);if(!r)return;missing(r).forEach(k=>{if(!map.has(k))map.set(k,[]);map.get(k).push(r.name)})});
+  const order=Object.keys(PANTRY);const groupOf=k=>order.find(g=>PANTRY[g].includes(k))||"Other";
+  return [...map.entries()].map(([k,f])=>({k,f,g:groupOf(k)})).sort((a,b)=>order.indexOf(a.g)-order.indexOf(b.g)||a.k.localeCompare(b.k));
+}
+function renderShop(){
+  const plan=state.plan.map(id=>all().find(x=>x.id===id)).filter(Boolean);
+  $("#planCount").textContent=plan.length?plan.length+" planned":"";
+  $("#planList").innerHTML=plan.length?plan.map(r=>card(r)).join(""):`<div class="empty">No meals picked yet. Open any recipe and tap "Add to this week's shop".</div>`;
+  const items=shopItems();
+  $("#shopCount").hidden=!items.length;$("#shopCount").textContent=items.length;
+  $("#shopNote").textContent=items.length?items.length+" item"+(items.length===1?"":"s"):"";
+  $("#shopList").innerHTML=items.length?items.map(x=>`<li><button class="dot" aria-label="Bought ${esc(x.k)}" aria-pressed="false" data-buy="${esc(x.k)}"></button><span>${esc(x.k)}<br><span class="for">${esc(x.f.join(", "))}</span></span><span class="for">${x.g}</span></li>`).join(""):`<li class="basic"><span></span><span class="hint">${plan.length?"You already have everything for these meals.":"Your list fills in when you pick meals."}</span></li>`;
+}
+$("#shopList").onclick=e=>{const b=e.target.closest("[data-buy]");if(!b)return;state.have.add(b.dataset.buy);save();render();toast(b.dataset.buy+" moved to your kitchen")};
+$("#clearPlan").onclick=e=>{const b=e.target;if(!state.plan.length)return;if(b.dataset.sure){state.plan=[];save();render();b.textContent="Clear the week";delete b.dataset.sure}else{b.dataset.sure=1;b.textContent="Tap again to clear"}};
+$("#copyShop").onclick=async()=>{
+  const items=shopItems();if(!items.length){toast("Nothing to copy yet");return}
+  let txt="",g="";items.forEach(x=>{if(x.g!==g){g=x.g;txt+=(txt?"\n":"")+g.toUpperCase()+"\n"}txt+="• "+x.k+"\n"});
+  try{await navigator.clipboard.writeText(txt);toast("List copied")}catch(e){const t=$("#copyFallback");t.hidden=false;t.value=txt;t.select();toast("Select and copy the list below")}
+};
+
+/* ---------- add recipe ---------- */
+$("#openAdd").onclick=()=>{
+  $("#sheetBody").innerHTML=`<button class="back" id="closeSheet">‹ Back</button><h2>Add a recipe</h2>
+  <form class="add" id="addForm">
+    <label for="f-name">Name<input id="f-name" required placeholder="e.g. Mum's lentils"></label>
+    <div class="two"><label for="f-time">Minutes<input id="f-time" type="number" min="1" value="30"></label><label for="f-serves">Serves<input id="f-serves" type="number" min="1" value="2"></label></div>
+    <label for="f-tags">Tags<input id="f-tags" placeholder="quick, high protein, cupboard"></label>
+    <label for="f-ing">Ingredients, one per line<textarea id="f-ing" required placeholder="1 cup red lentils&#10;1 onion&#10;2 cloves garlic"></textarea></label>
+    <label for="f-steps">Method, one step per line<textarea id="f-steps" required placeholder="Rinse the lentils&#10;Fry the onion until golden"></textarea></label>
+    <label for="f-note">Notes<input id="f-note" placeholder="Optional"></label>
+    <button class="btn" type="submit">Save recipe</button>
+  </form>`;
+  $("#sheet").hidden=false;$("#sheet").scrollTop=0;document.body.style.overflow="hidden";
+  $("#closeSheet").onclick=closeSheet;
+  $("#addForm").onsubmit=e=>{
+    e.preventDefault();
+    const keys=[...ALLKEYS].sort((a,b)=>b.length-a.length);
+    const ing=$("#f-ing").value.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const low=l.toLowerCase();const k=keys.find(k=>low.includes(k))||"";return ["",l,k]});
+    const r={id:"mine-"+Date.now(),mine:true,name:$("#f-name").value.trim(),cat:"Mine",time:+$("#f-time").value||30,serves:+$("#f-serves").value||2,
+      tags:$("#f-tags").value.split(",").map(t=>t.trim().toLowerCase()).filter(Boolean),i:ing,s:$("#f-steps").value.split("\n").map(l=>l.trim()).filter(Boolean),n:$("#f-note").value.trim()};
+    state.custom.push(r);save();render();openRecipe(r.id);toast("Recipe saved");
+  };
+};
+
+let tt;function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,1800)}
+function render(){renderHome();renderRecipes();renderPantry();renderCook();renderShop()}
+render();
+
+</script>
+</body>
+</html>
