@@ -108,7 +108,28 @@ form.add textarea{min-height:120px;resize:vertical}
 @media (prefers-reduced-motion:no-preference){.card,.chip,.tabs button{transition:background .15s,border-color .15s}}
 
 /* bottom nav */
-nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--surface);border-top:1px solid var(--line);padding-inline:8px;padding-block:6px calc(env(safe-area-inset-bottom,0px) + 6px);display:grid;grid-template-columns:repeat(4,1fr)}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--surface);border-top:1px solid var(--line);padding-inline:8px;padding-block:6px calc(env(safe-area-inset-bottom,0px) + 6px);display:grid;grid-template-columns:repeat(5,1fr)}
+/* batch cook */
+.bsel{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.bsel h3{font-size:1.02rem;font-weight:500}
+.bsel .meta{grid-column:1}
+.stepper{grid-row:1/3;grid-column:2;display:flex;align-items:center;gap:4px;background:var(--sunk);border-radius:99px;padding:3px}
+.stepper button{width:32px;height:32px;border:0;border-radius:50%;background:var(--surface);font-weight:700;font-size:1.1rem;line-height:1}
+.stepper b{min-width:2.4em;text-align:center;font-variant-numeric:tabular-nums}
+.stepper small{display:block;font-weight:400;color:var(--muted);font-size:.68rem;line-height:1}
+.tl{margin:0;padding:0;list-style:none;display:grid;gap:14px}
+.tl>li{display:grid;grid-template-columns:52px 1fr;gap:10px}
+.tl .t{font-family:var(--display);font-weight:700;color:var(--accent);font-size:1.05rem;font-variant-numeric:tabular-nums;line-height:1.4}
+.tl h4{margin:0 0 4px;font-family:var(--display);font-weight:600;font-size:1.02rem}
+.tl ol{margin:0;padding-left:18px;display:grid;gap:5px;font-size:.95rem;max-width:62ch}
+.tl .kit{color:var(--muted);font-size:.8rem;margin-top:4px}
+.bl li{grid-template-columns:22px 1fr}
+.bl .q{font-weight:600}
+.bl .for{color:var(--muted);font-size:.78rem}
+.bl .parts{display:block;color:var(--muted);font-size:.82rem}
+.pick .card[aria-pressed="true"]{border-color:var(--herb);background:var(--herb-soft)}
+.pick .tick{grid-row:1/3;grid-column:2;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:.8rem;color:var(--surface)}
+.pick .card[aria-pressed="true"] .tick{background:var(--herb);border-color:var(--herb)}
 nav.bottom button{border:0;background:none;display:grid;justify-items:center;gap:2px;padding:6px 2px;font-size:.75rem;font-weight:600;color:var(--muted);position:relative}
 nav.bottom svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav.bottom button[aria-selected="true"]{color:var(--herb)}
@@ -178,6 +199,15 @@ details.acc .pantry{padding:0 16px 16px}
     <div class="row"><button class="btn" id="copyShop">Copy list</button><button class="btn ghost" id="clearPlan">Clear the week</button></div>
     <textarea id="copyFallback" hidden readonly style="width:100%;min-height:140px"></textarea>
   </section>
+
+  <section class="view" id="view-batch" hidden>
+    <div class="section-h"><h2>Batch cook</h2><span id="batchCount"></span></div>
+    <p class="hint">Pick what you're cooking and how many portions. You get one shopping list with the amounts added up, and the order to cook it all in so it finishes together.</p>
+    <div id="batchSel" class="list"></div>
+    <div class="row"><button class="btn" id="pickBatch">Pick recipes</button><button class="btn ghost" id="clearBatch">Clear</button></div>
+    <div id="batchOut"></div>
+    <textarea id="batchFallback" hidden readonly style="width:100%;min-height:140px"></textarea>
+  </section>
 </div>
 
 <nav class="bottom" role="tablist">
@@ -185,6 +215,7 @@ details.acc .pantry{padding:0 16px 16px}
   <button role="tab" id="tab-cook" aria-selected="false" data-tab="cook"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M5 10h14M9 6.5v1M9 13v3"/></svg>Kitchen</button>
   <button role="tab" id="tab-recipes" aria-selected="false" data-tab="recipes"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>Recipes</button>
   <button role="tab" id="tab-shop" aria-selected="false" data-tab="shop"><svg viewBox="0 0 24 24"><path d="M4 6h2l2 10h10l2-7H7"/><circle cx="9" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>Shop<span class="count" id="shopCount" hidden>0</span></button>
+  <button role="tab" id="tab-batch" aria-selected="false" data-tab="batch"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M6.5 6.5l11 11M17.5 6.5l-11 11"/><path d="M12 3l-2 2M12 3l2 2M12 21l-2-2M12 21l2-2M3 12l2-2M3 12l2 2M21 12l-2-2M21 12l-2 2"/></svg>Batch</button>
 </nav>
 
 <div class="sheet" id="sheet" hidden><div class="wrap" id="sheetBody"></div></div>
@@ -216,7 +247,7 @@ n:"Marinating for a few hours or overnight makes a big difference. For lower car
 i:[["1 large","shallot","shallot"],["1","red chilli, seeds removed","red chillies"],["2 cloves","garlic","garlic"],["250g","cherry tomatoes","cherry tomatoes"],["150g","prawns","prawns"],["1 small bunch","parsley","parsley"],["200g","linguine","linguine"],["25g","butter","butter"],["1/4","lemon (zest and juice)","lemon"],["","olive oil, salt, pepper",""]],
 s:["Finely dice the shallot, chilli and garlic. Cut the tomatoes into eighths.","Cut the parsley stalks from the leaves. Chop the leaves and set aside, then finely chop the stalks.","Heat a little olive oil on medium high. Cook the shallot, chilli, garlic and parsley stalks for a couple of minutes.","Add the tomatoes with a good pinch of salt and simmer for about 10 minutes.","Meanwhile, cook the linguine in salted boiling water for about 10 minutes until al dente. Keep a mug of pasta water.","Add the prawns to the tomatoes and cook for a couple of minutes until fully pink.","Add the lemon zest, a squeeze of lemon, a splash of pasta water, the pasta, butter and parsley leaves. Season well with salt and pepper and toss.","Finish with extra parsley, black pepper, lemon zest and a drizzle of olive oil."]},
 
-{id:"adana",name:"Adana Kebabs with Cacik and Sumac Onions",cat:"Mains",time:30,serves:4,tags:["high protein","lower carb"],kit:"Food processor, baking tray",src:"mommycooks3",
+{id:"adana",name:"Adana Kebabs with Cacik and Sumac Onions",cat:"Mains",time:30,serves:4,tags:["high protein","lower carb","freezer"],kit:"Food processor, baking tray",src:"mommycooks3",
 i:[["1kg","lamb mince (or beef, or a mix)","lamb mince"],["2","onions","onion"],["1","red pepper","red pepper"],["6 cloves","garlic","garlic"],["1 handful","parsley","parsley"],["2 tbsp","red pepper paste (or tomato puree)","red pepper paste"],["2 tsp each","paprika, cumin, pul biber (or chilli flakes), salt and pepper","paprika"],["500g","thick Greek yogurt (cacik)","greek yogurt"],["1 large","cucumber, grated and squeezed","cucumber"],["1 tsp","dried mint","dried mint"],["1 tbsp","lemon juice","lemon"],["1 tbsp","dill, chopped","dill",1],["1","red onion (salad)","red onion"],["2","tomatoes (salad)","tomatoes"],["1 heaped tsp","sumac","sumac"],["","pomegranate or pomegranate molasses","pomegranate",1]],
 s:["Heat the oven to gas mark 7 to 8.","Blitz the onions, red pepper, garlic and parsley in the food processor until finely chopped. Squeeze out the excess liquid.","In a large bowl, mix with the mince, pepper paste and spices. Knead until the mixture turns tacky and sticks to the bowl.","Press it into an even layer on an oiled baking tray. Use a spatula to divide it into long strips. Drizzle with olive oil.","Bake for 15 to 18 minutes until browned and sizzling.","Cacik: mix the yogurt, 1 crushed garlic clove, cucumber, mint, lemon juice, dill, 1 tbsp olive oil and 1/2 tsp salt.","Sumac onions: mix the sliced red onion, tomatoes, a handful of parsley, sumac, 1 tbsp lemon juice, a pinch of salt and chilli flakes. Top with pomegranate."],
 n:"Original says 210°C fan, which is about gas mark 7 to 8. Check at 15 minutes as gas ovens vary."},
@@ -225,22 +256,22 @@ n:"Original says 210°C fan, which is about gas mark 7 to 8. Check at 15 minutes
 i:[["750g","chicken mince","chicken mince"],["1 small","red onion (meatballs)","red onion"],["4 cloves","garlic (meatballs)","garlic"],["2","red chillies","red chillies"],["30g","coriander","coriander"],["3 tbsp","Thai red curry paste (2 for meatballs, 1 for sauce)","thai curry paste"],["3 tbsp","breadcrumbs","breadcrumbs"],["1","onion (sauce)","onion"],["400ml tin","coconut milk","coconut milk"],["1 tsp","cornflour","cornflour"],["","spring onions to garnish","spring onions",1],["","rice or noodles to serve","rice"]],
 s:["Blitz the red onion, garlic, chillies and coriander. Mix with the chicken mince, 2 tbsp curry paste, breadcrumbs and 1/2 tsp salt. Rest for at least 1 hour.","Shape into 8 to 10 meatballs.","Pan fry in a little oil until golden, or air fry at 160°C for 10 minutes. They don't need to cook through yet. Freeze at this point if making ahead.","In the same pan, soften the sliced onion and 2 garlic cloves. Add 1 tbsp curry paste and cook until fragrant.","Pour in the coconut milk, add the meatballs and simmer for 10 to 15 minutes.","For a thicker sauce, mix the cornflour with 100ml water, stir it in and simmer for 3 to 4 minutes.","Garnish with coriander and spring onions. Serve with rice or noodles."]},
 
-{id:"simple-chicken-curry",name:"Simple 30 Minute Chicken Curry",cat:"Curries",time:30,serves:4,tags:["quick","high protein"],kit:"Large pan",src:"Zaynah",
+{id:"simple-chicken-curry",name:"Simple 30 Minute Chicken Curry",cat:"Curries",time:30,serves:4,tags:["quick","high protein","freezer"],kit:"Large pan",src:"Zaynah",
 i:[["1 tbsp","ghee","ghee"],["4 cloves and a thumb","garlic and ginger, sliced","garlic"],["","ginger","ginger"],["1 large","red onion, sliced","red onion"],["750g","chicken breast, diced","chicken breast"],["1 tsp","chilli powder","chilli powder"],["1 tsp","garam masala","garam masala"],["1 tsp","salt",""],["1/2 tsp","turmeric","turmeric"],["1/2 tsp","mustard seeds","mustard seeds",1],["1/2 tsp","ground cumin","cumin"],["1/2 tsp","cumin seeds","cumin seeds"],["1 tbsp","tomato puree","tomato puree"],["400g","passata","passata"],["","coriander to finish","coriander",1],["","rice to serve","rice"]],
 s:["Heat the ghee. Add the cumin and mustard seeds and let them sizzle for a few seconds.","Add the garlic and ginger, then the onion. Cook until golden, about 8 minutes.","Add the chicken and cook until it's sealed on all sides.","Add the chilli, garam masala, salt, turmeric and ground cumin. Cook for 2 minutes, adding a splash of water if it sticks.","Stir in the tomato puree, then the passata.","Cover and simmer on low for 15 minutes until the chicken is cooked and the sauce has thickened.","Finish with coriander and serve with rice."],
 n:"The screenshot cut off after the passata, so the method here is filled in. Taste for salt at the end."},
 
-{id:"pakistani-chicken-curry",name:"Easy Pakistani Chicken Curry",cat:"Curries",time:35,serves:3,tags:["quick","cupboard"],kit:"Large pan with lid",src:"londonfoodee",
+{id:"pakistani-chicken-curry",name:"Easy Pakistani Chicken Curry",cat:"Curries",time:35,serves:3,tags:["quick","cupboard","freezer"],kit:"Large pan with lid",src:"londonfoodee",
 i:[["500g","boneless chicken, diced","chicken breast"],["1 large","white onion, diced","onion"],["2 tbsp","yogurt","plain yogurt"],["1/4 cup","oil",""],["1 tsp","chilli powder","chilli powder"],["1/2 tsp","black pepper",""],["1/2 tsp","garlic powder","garlic powder"],["1/2 tsp","ginger powder","ginger powder"],["1/2 tsp","cumin powder","cumin"],["1/2 tsp","coriander powder","ground coriander"],["1/4 tsp","turmeric","turmeric"],["250g","chopped or blended tomatoes","tomatoes"],["3 tbsp","coriander, chopped","coriander",1],["","salt to taste",""]],
 s:["Fry the onion in the oil on medium high until golden brown.","Add the chicken and yogurt.","Add all the spices and salt. Cook out for 3 minutes.","Add the tomatoes.","Cover and cook on low for 20 minutes. Add up to 4 tbsp water if it gets dry.","Garnish with yogurt and coriander."],
 n:"A splash of cream at the end is optional."},
 
-{id:"butter-chicken",name:"Butter Chicken",cat:"Curries",time:60,serves:4,tags:["high protein"],kit:"Grill tray, large pan",src:"seemagetsbaked",
+{id:"butter-chicken",name:"Butter Chicken",cat:"Curries",time:60,serves:4,tags:["high protein","freezer"],kit:"Grill tray, large pan",src:"seemagetsbaked",
 i:[["800g","chicken thighs, bite sized","chicken thighs"],["250ml","plain yogurt","plain yogurt"],["1 1/2 tbsp + 2 tbsp","garlic, minced","garlic"],["1 tbsp + 1 tbsp","ginger, minced","ginger"],["2 tsp","lemon juice","lemon"],["1 to 2","green chillies","green chillies",1],["2 tsp","garam masala","garam masala"],["1/2 tsp","turmeric","turmeric"],["2 tsp","ground cumin","cumin"],["3 tsp","red chilli powder","chilli powder"],["4 tbsp","ghee (or 3 tbsp butter + 1 tbsp oil)","ghee"],["1 large","onion, sliced","onion"],["1","star anise","star anise",1],["1","cinnamon stick","cinnamon stick",1],["3 to 4","cloves","cloves",1],["1/2 tsp","cumin seeds","cumin seeds"],["1 tsp","ground coriander","ground coriander"],["1 tbsp","tomato puree","tomato puree"],["400g","crushed tinned tomatoes","tinned tomatoes"],["250ml","double cream","double cream"],["2 tbsp","kasoori methi","kasoori methi",1],["","coriander to garnish","coriander",1]],
 s:["Marinade: mix the yogurt, 1 1/2 tbsp garlic, lemon juice, 1 tbsp ginger, green chillies, 1 tsp garam masala, turmeric, 1 tsp cumin, 1 tsp chilli powder and 1 tsp salt. Coat the chicken.","Turn the gas grill to its hottest setting. Grill the chicken for 5 to 6 minutes each side until charred. It doesn't need to cook through.","Heat the ghee and add the cumin seeds, cinnamon and star anise.","When the seeds sizzle, add the onion and cook until browned, 3 to 4 minutes.","Add 2 tbsp garlic and 1 tbsp ginger. Cook for 30 seconds.","Add 1 tsp cumin, 1 tsp garam masala, the coriander, 2 tsp chilli powder, 2 1/2 tsp salt and the tomato puree. Cook for 5 minutes until the paste darkens.","Add the tomatoes and cook on low for 20 to 30 minutes.","Add the chicken with any juices, the cream and the methi. Simmer a few minutes to heat through.","Taste, adjust the seasoning, and garnish with coriander. Serve with rice or protein naan."],
 n:"Air fryer option instead of grilling: 200°C for 12 to 14 minutes, turning halfway."},
 
-{id:"lamb-curry",name:"Lamb Curry",cat:"Curries",time:90,serves:4,tags:["pressure cooker"],kit:"Le Creuset or pressure cooker",
+{id:"lamb-curry",name:"Lamb Curry",cat:"Curries",time:90,serves:4,tags:["pressure cooker","freezer"],kit:"Le Creuset or pressure cooker",
 i:[["800g","lamb, diced (bone in is even better)","lamb"],["3 tbsp","oil or ghee","ghee"],["2","onions, finely sliced","onion"],["1 tbsp","garlic paste","garlic"],["1 tbsp","ginger paste","ginger"],["2","tomatoes, chopped (or 1/2 tin)","tomatoes"],["3 tbsp","plain yogurt","plain yogurt"],["1 tsp","chilli powder","chilli powder"],["1/2 tsp","turmeric","turmeric"],["1 tsp","ground coriander","ground coriander"],["1 tsp","cumin","cumin"],["1 tsp","garam masala","garam masala"],["2","bay leaves","bay leaves",1],["1","cinnamon stick","cinnamon stick",1],["2 to 3","green chillies","green chillies",1],["","coriander to finish","coriander",1]],
 s:["Heat the oil with the bay leaves and cinnamon. Fry the onions on medium until deep golden, about 12 minutes.","Add the garlic and ginger and cook for 1 minute.","Add the lamb and cook on high for 5 minutes until browned.","Add the chilli, turmeric, coriander, cumin and 1 1/2 tsp salt. Cook for 2 minutes.","Add the tomatoes and yogurt. Cook until the oil starts to separate, about 5 minutes.","Le Creuset: add 300ml water, cover and simmer on low for 1 hour 15 minutes, stirring now and then. Pressure cooker: add 200ml water and cook on high pressure for 25 minutes, then release naturally.","Add the green chillies and garam masala. Cook uncovered for 5 minutes to thicken. Finish with coriander."]},
 
@@ -262,7 +293,7 @@ n:"About 492 calories, 32g protein per portion."},
 i:[["2 to 4","salmon fillets","salmon"],["2 tbsp","olive oil",""],["3 cloves","garlic, minced","garlic"],["2 tsp","ginger, minced","ginger"],["1 tbsp","light brown sugar","brown sugar"],["1 to 2 tbsp","chilli paste","chilli paste"],["400ml tin","coconut milk","coconut milk"],["1 tbsp","fish sauce or soy sauce","soy sauce"],["1","lime (zest and 1 tbsp juice)","lime"],["","coriander and red chilli to garnish","coriander",1],["","rice or vermicelli noodles","rice"]],
 s:["Season the salmon with salt and pepper.","Heat the oil on medium high. Sear the salmon for 1 minute each side, keeping it raw inside. Set aside.","Turn to medium. Cook the garlic and ginger for 2 minutes.","Add the sugar and let it caramelise for 20 to 30 seconds.","Add the chilli paste and cook for 1 minute.","Pour in the coconut milk and stir. Add the fish or soy sauce.","Return the salmon and cook on low for 5 minutes until cooked through.","Remove the salmon. Add the lime zest and juice and simmer until thickened, about 5 minutes. Taste and adjust.","Serve with rice or noodles, garnished with coriander, chilli and lime."]},
 
-{id:"coconut-milk-chicken",name:"Coconut Lime Chicken",cat:"Mains",time:30,serves:3,tags:["lower carb","high protein"],kit:"Large frying pan",
+{id:"coconut-milk-chicken",name:"Coconut Lime Chicken",cat:"Mains",time:30,serves:3,tags:["lower carb","high protein","freezer"],kit:"Large frying pan",
 i:[["2 to 4","chicken breasts, sliced in half if thick","chicken breast"],["1 tsp","smoked paprika","paprika"],["1 tsp","salt",""],["1/4 tsp","black pepper",""],["1","onion, chopped","onion"],["2 cloves","garlic, grated","garlic"],["1/2 tbsp","ginger, grated","ginger"],["1/2","red chilli, finely chopped","red chillies"],["3","limes (zest and juice)","lime"],["1/2 cup","chicken stock","stock cubes"],["270ml","coconut milk","coconut milk"],["1 tbsp","fish sauce (or soy sauce)","soy sauce"],["","cauliflower rice to serve","cauliflower",1],["","coriander","coriander",1]],
 s:["Rub both sides of the chicken with the paprika, salt and pepper.","Fry in oil until golden on both sides. Remove from the pan.","Add a little more oil and cook the onion until soft.","Add the garlic, ginger, chilli and lime zest. Cook for 1 minute until fragrant.","Stir in the stock, coconut milk and fish sauce. Once simmering, add the lime juice.","Return the chicken and cook 5 to 8 minutes each side.","Slice and serve on cauliflower rice with the sauce, coriander, chilli and lime."]},
 
@@ -279,7 +310,7 @@ i:[["800g to 1kg","mutton or lamb","lamb"],["3 tbsp + 1/2 tbsp","vegetable oil",
 s:["Put the meat with the oil, ghee, onions, garlic, ginger, whole spices, ground spices and a large pinch of salt in a pan. Cook for 10 minutes, stirring, to brown the meat.","Cover and cook on medium for 20 minutes. Stir, then simmer on low with the lid on for about an hour until the liquid reduces. Stir every 20 minutes.","Add a mug of water, bring to the boil, then simmer on low for another hour until tender and the sauce has fully reduced. Stir so it doesn't burn.","Wash the rice and soak for 30 minutes. Drain.","Heat 1/2 tbsp oil and 1 tbsp ghee. Fry the rice for 2 to 3 minutes and set aside.","Put the meat pan back on. Add 2.75 mugs of boiling water and the chillies. Add the rice and stir on medium high until the water is absorbed.","Turn off the heat. Cover with a tea towel, then the lid, folding the towel up over the lid.","Cook on the lowest flame for 20 minutes. Rest 10 minutes off the heat, then fluff and serve."],
 n:"Save time with the pressure cooker for the meat: cook steps 1 to 3 on high pressure for 30 minutes, then reduce with the lid off."},
 
-{id:"nandos-chicken",name:"Nando's Style Peri Peri Chicken",cat:"Mains",time:60,serves:4,tags:["air fryer","high protein","lower carb"],kit:"Oven or air fryer, Nutribullet",
+{id:"nandos-chicken",name:"Nando's Style Peri Peri Chicken",cat:"Mains",time:60,serves:4,tags:["air fryer","high protein","lower carb","freezer"],kit:"Oven or air fryer, Nutribullet",
 i:[["1kg","chicken thighs or a butterflied chicken","chicken thighs"],["2","red peppers, halved","red pepper"],["2 medium","onions, halved","onion"],["6 to 7","red chillies","red chillies"],["6 to 7 cloves","garlic","garlic"],["3 tbsp","lemon juice","lemon"],["3 tbsp","oil",""],["1 tsp each","salt and pepper",""],["1 tsp","dried thyme","thyme"],["1 1/2 tbsp","paprika","paprika"],["","ciabatta rolls (garlic bread)","ciabatta",1],["","butter and parsley (garlic bread)","butter",1]],
 s:["Heat the oven to gas mark 6. Roast the peppers, onions, chillies and garlic with a drizzle of oil for 25 to 30 minutes until soft and charred.","Blitz the roasted veg with the lemon juice, oil, salt, pepper, thyme and paprika.","Marinate the chicken in half the sauce overnight. Keep the rest for serving.","Cook the chicken at gas mark 6 for 35 to 40 minutes, or air fry at 190°C for 22 to 25 minutes, turning halfway, until cooked through.","Garlic bread: mash butter with garlic and parsley, spread on halved ciabatta and bake at gas mark 6 for 8 minutes.","Serve with the extra sauce."]},
 
@@ -343,7 +374,7 @@ const PANTRY = {
 const $=s=>document.querySelector(s);
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ALLKEYS=new Set(Object.values(PANTRY).flat());
-let state={have:new Set([...PANTRY.Spices,"rice","flour","sugar","soy sauce","garlic","onion"]),plan:[],got:[],custom:[]};
+let state={have:new Set([...PANTRY.Spices,"rice","flour","sugar","soy sauce","garlic","onion"]),plan:[],got:[],custom:[],batch:{}};
 let filter="All", query="", pquery="", ref=null, writeTimer=null, lastWritten="";
 
 function all(){return RECIPES.concat(state.custom)}
@@ -360,8 +391,8 @@ function fmtTime(m){return m>=60?(Math.floor(m/60)+" hr"+(m%60?" "+m%60+" min":"
 function gasNote(r){return r.s.join(" ").match(/gas mark [0-9]+( to [0-9]+)?/i)?.[0]}
 
 /* ---------- storage ---------- */
-function snapshot(){return {have:[...state.have],plan:state.plan,got:state.got,custom:state.custom}}
-function apply(d){if(!d)return;state.have=new Set(d.have||[]);state.plan=d.plan||[];state.got=d.got||[];state.custom=d.custom||[];render()}
+function snapshot(){return {have:[...state.have],plan:state.plan,got:state.got,custom:state.custom,batch:state.batch}}
+function apply(d){if(!d)return;state.have=new Set(d.have||[]);state.plan=d.plan||[];state.got=d.got||[];state.custom=d.custom||[];state.batch=d.batch||{};render()}
 function save(){
   const body=snapshot(); const json=JSON.stringify(body);
   try{localStorage.setItem("kitchen",json)}catch(e){}
@@ -372,7 +403,7 @@ $("#saveState").textContent="Saved on this phone";
 
 /* ---------- navigation ---------- */
 document.querySelectorAll("nav.bottom button").forEach(b=>b.onclick=()=>show(b.dataset.tab));
-function show(t){document.querySelectorAll("nav.bottom button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));["home","recipes","cook","shop"].forEach(v=>$("#view-"+v).hidden=v!==t);window.scrollTo(0,0)}
+function show(t){document.querySelectorAll("nav.bottom button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));["home","recipes","cook","shop","batch"].forEach(v=>$("#view-"+v).hidden=v!==t);window.scrollTo(0,0)}
 
 const CATS=[
  {f:"Quick",d:"30 minutes or less",t:r=>r.time<=30},
@@ -398,7 +429,9 @@ function renderHome(){
    +`<button class="btn small" data-go="cook">Update my kitchen</button>`;
   $("#tiles").innerHTML=CATS.map(c=>{const n=all().filter(c.t).length;return n||c.f==="My recipes"?`<button class="tile" data-cat="${c.f}"><b>${c.f}</b><span>${n} · ${c.d}</span></button>`:""}).join("");
   const plan=state.plan.length;
-  $("#weekPeek").innerHTML=plan?`<button class="card" data-go="shop"><h3>This week: ${plan} meal${plan===1?"":"s"} planned</h3><span class="status st-near">${shopItems().length} to buy</span><span class="meta">Open your shopping list</span></button>`:"";
+  const bsel=batchSelection();const bport=bsel.reduce((n,x)=>n+x.portions,0);
+  $("#weekPeek").innerHTML=(plan?`<button class="card" data-go="shop"><h3>This week: ${plan} meal${plan===1?"":"s"} planned</h3><span class="status st-near">${shopItems().length} to buy</span><span class="meta">Open your shopping list</span></button>`:"")
+   +(bsel.length?`<button class="card" data-go="batch" style="margin-top:10px"><h3>Batch cook: ${bsel.length} recipe${bsel.length===1?"":"s"}, ${bport} portions</h3><span class="status st-ok">${batchItems().buy.length} to buy</span><span class="meta">Shopping list and cook order</span></button>`:"");
 }
 document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)show(g.dataset.go);const c=e.target.closest("[data-cat]");if(c)browse(c.dataset.cat)});
 
@@ -511,8 +544,81 @@ $("#openAdd").onclick=()=>{
   };
 };
 
+/* ---------- batch cook ---------- */
+// Scale a quantity string: every number in it (whole, decimal, fraction, mixed) is multiplied, the units stay.
+function parseNum(n){let m=n.match(/^(\d+)\s+(\d+)\/(\d+)$/);if(m)return +m[1]+(+m[2]/+m[3]);m=n.match(/^(\d+)\/(\d+)$/);if(m)return +m[1]/+m[2];return +n}
+function fmtNum(v){v=Math.round(v*4)/4;const w=Math.floor(v),f=Math.round((v-w)*4);const fr=["","1/4","1/2","3/4"][f];if(!w&&!fr)return "0";return (w?w:"")+(w&&fr?" ":"")+fr}
+function scaleQty(q,m){if(!q||Math.abs(m-1)<1e-9)return q;return q.replace(/\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?/g,n=>fmtNum(parseNum(n)*m))}
+const UNIT_RE=/^([\d\s\/\.]+?)\s*(g|kg|ml|l|tbsp|tsp|cloves?|cups?|tins?|sachets?|sprigs?|handfuls?)?(?:\s+(?:small|medium|large|heaped|level|big))?$/i;
+function sumQty(parts){ // ["750g","800g"] -> "1550g"; ["4 cloves","2 tbsp","3 cloves"] -> "7 cloves + 2 tbsp"; null when a part can't be read
+  const by=new Map();let extra=false;
+  for(const q of parts){const t=(q||"").trim();if(!t){extra=true;continue}for(const piece of t.split("+")){const m=piece.trim().match(UNIT_RE);if(!m)return null;const u=(m[2]||"").toLowerCase().replace(/s$/,"");by.set(u,(by.get(u)||0)+parseNum(m[1].trim()))}}
+  if(!by.size)return null;
+  const out=[...by.entries()].map(([u,n])=>{const word=/^(clove|cup|tin|sachet|sprig|handful)$/.test(u)&&n>1?u+"s":u;return fmtNum(n)+(word&&!/^(g|kg|ml|l)$/.test(word)?" ":"")+word});
+  return out.join(" + ")+(extra?" + extra":"");
+}
+function batchSelection(){return Object.entries(state.batch).map(([id,p])=>{const r=all().find(x=>x.id===id);return r?{r,portions:+p||r.serves,m:(+p||r.serves)/r.serves}:null}).filter(Boolean)}
+function batchItems(){
+  const map=new Map();
+  batchSelection().forEach(({r,m})=>r.i.forEach(x=>{const k=x[2];if(!k)return;if(!map.has(k))map.set(k,{k,parts:[],opt:true});const e=map.get(k);e.parts.push({q:scaleQty(x[0],m),name:x[1],r:r.name});if(!x[3])e.opt=false}));
+  const order=Object.keys(PANTRY);const groupOf=k=>order.find(g=>PANTRY[g].includes(k))||"Other";
+  const items=[...map.values()].map(e=>({...e,g:groupOf(e.k),total:sumQty(e.parts.map(p=>p.q)),fors:[...new Set(e.parts.map(p=>p.r))]})).sort((a,b)=>order.indexOf(a.g)-order.indexOf(b.g)||a.k.localeCompare(b.k));
+  return {buy:items.filter(x=>!state.have.has(x.k)),check:items.filter(x=>state.have.has(x.k))};
+}
+const AHEAD_RE=/marinat|marinade|rest for at least|overnight|soak|chill/i;
+function batchPlan(){
+  // A marinade or resting step in the first three steps, and everything before it, is done the night before.
+  // A recipe whose note says to freeze it raw is a kit: prepped and frozen the night before, cooked on the night it's eaten.
+  const all_=batchSelection().map(s=>{const i=s.r.s.findIndex((st,i)=>i<3&&AHEAD_RE.test(st));const kit=/raw/i.test(s.r.n||"")&&/freez/i.test(s.r.n||"")&&i>=0;return {...s,kit,ahead:i>=0?s.r.s.slice(0,i+1):[],day:i>=0?s.r.s.slice(i+1):s.r.s.slice()}});
+  const kits=all_.filter(s=>s.kit),sel=all_.filter(s=>!s.kit);
+  const T=Math.max(0,...sel.map(s=>s.r.time));
+  sel.forEach(s=>s.start=T-s.r.time);sel.sort((a,b)=>a.start-b.start||b.r.time-a.r.time);
+  return {sel,kits,T};
+}
+function clock(min){return Math.floor(min/60)+":"+String(min%60).padStart(2,"0")}
+function batchLine(x){const q=x.total||x.parts.map(p=>p.q).filter(Boolean).join(" + ");const have=state.have.has(x.k);return `<li class="${have?"basic":""}"><button class="dot" aria-label="Bought ${esc(x.k)}" aria-pressed="false" data-buy="${esc(x.k)}"></button><span><span class="q">${esc(q)}</span> ${esc(x.k)}${x.opt?' <span class="for">optional</span>':""}<span class="for"> · ${esc(x.fors.join(", "))}</span>${!x.total&&x.parts.length>1?`<span class="parts">${x.parts.map(p=>esc((p.q?p.q+" ":"")+p.name)).join(" · ")}</span>`:""}</span></li>`}
+function renderBatch(){
+  const sel=batchSelection();const port=sel.reduce((n,x)=>n+x.portions,0);
+  $("#batchCount").textContent=sel.length?sel.length+" recipe"+(sel.length===1?"":"s")+" · "+port+" portions":"";
+  $("#batchSel").innerHTML=sel.length?sel.map(({r,portions,m})=>`<div class="bsel"><h3>${esc(r.name)}</h3><span class="meta"><span>${fmtTime(r.time)}</span><span>Recipe serves ${r.serves}</span>${Math.abs(m-1)>1e-9?`<span>× ${fmtNum(m)} batches</span>`:""}</span><div class="stepper"><button data-bstep="-1" data-id="${r.id}" aria-label="Fewer portions">−</button><b>${portions}<small>portions</small></b><button data-bstep="1" data-id="${r.id}" aria-label="More portions">+</button></div></div>`).join(""):`<div class="empty">Nothing picked yet. Tap "Pick recipes" and choose what you're batch cooking. Curries, meatballs and pasta bakes freeze best; steak and salmon don't.</div>`;
+  if(!sel.length){$("#batchOut").innerHTML="";return}
+  const {buy,check}=batchItems();const {sel:plan,kits,T}=batchPlan();
+  const ahead=plan.filter(s=>s.ahead.length).concat(kits);const cport=plan.reduce((n,x)=>n+x.portions,0);
+  const groups=list=>{let g="";return list.map(x=>{const h=x.g!==g?`<li class="basic"><span></span><span class="for" style="text-transform:uppercase;letter-spacing:.08em;font-weight:600">${esc(x.g)}</span></li>`:"";g=x.g;return h+batchLine(x)}).join("")};
+  $("#batchOut").innerHTML=`
+    <div class="group"><div class="section-h"><h2>Shopping list</h2><span>${buy.length} to buy</span></div>
+    <p class="hint">Amounts are added up across everything you picked. Salt, pepper, oil and water aren't listed.</p>
+    <ul class="ing shop bl">${buy.length?groups(buy):`<li class="basic"><span></span><span class="hint">You have everything, check the amounts below.</span></li>`}</ul>
+    ${check.length?`<h3 style="margin-top:4px">Already in your kitchen, check you have enough</h3><ul class="ing shop bl">${groups(check)}</ul>`:""}
+    <div class="row"><button class="btn" id="copyBatch">Copy list</button></div></div>
+    <div class="group" style="margin-top:8px"><div class="section-h"><h2>Cook order</h2><span>${fmtTime(T)} on the day</span></div>
+    <p class="hint">Longest recipe starts first and the rest join in so everything finishes together. Times are from when you start.</p>
+    ${ahead.length?`<ul class="tl"><li><span class="t">Night before</span><div>${ahead.map(s=>`<h4>${esc(s.r.name)}${s.kit?` <span class="for" style="font-weight:400;color:var(--herb)">· freezer kit, ${s.portions} portions</span>`:""}</h4><ol>${s.ahead.map(x=>`<li>${esc(x)}</li>`).join("")}${s.kit?`<li>${esc(s.r.n)}</li>`:""}</ol>`).join("")}</div></li></ul>`:""}
+    ${plan.length?`<ul class="tl">${plan.map(s=>`<li><span class="t">${clock(s.start)}</span><div><h4>Start ${esc(s.r.name)} <span class="for" style="font-weight:400;color:var(--muted)">· ${fmtTime(s.r.time)} · ${s.portions} portions</span></h4>${s.r.kit?`<div class="kit">${esc(s.r.kit)}</div>`:""}<ol>${s.day.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>${s.r.n?`<div class="kit">${esc(s.r.n)}</div>`:""}</div></li>`).join("")}
+    <li><span class="t">${clock(T)}</span><div><h4>Everything's done</h4><ol><li>Leave it all to cool with the lids off, about an hour.</li><li>Portion into ${cport} containers. Don't fill glass to the brim.</li><li>Masking tape label with the dish and date. Fridge for an hour, then freezer.</li></ol></div></li></ul>`:""}
+    ${kits.length?`<ul class="tl"><li><span class="t">On the night</span><div>${kits.map(s=>`<h4>${esc(s.r.name)}</h4><ol><li>Take one bag out of the freezer in the morning and leave it in the fridge.</li>${s.day.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`).join("")}</div></li></ul>`:""}</div>`;
+  $("#copyBatch").onclick=async()=>{
+    let txt="",g="";const line=x=>"• "+((x.total||x.parts.map(p=>p.q).filter(Boolean).join(" + "))+" "+x.k).trim()+(x.opt?" (optional)":"")+"\n";
+    buy.forEach(x=>{if(x.g!==g){g=x.g;txt+=(txt?"\n":"")+g.toUpperCase()+"\n"}txt+=line(x)});
+    if(check.length){txt+="\nCHECK YOU HAVE ENOUGH\n";check.forEach(x=>txt+=line(x))}
+    try{await navigator.clipboard.writeText(txt);toast("List copied")}catch(e){const t=$("#batchFallback");t.hidden=false;t.value=txt;t.select();toast("Select and copy the list below")}
+  };
+}
+$("#batchOut").addEventListener("click",e=>{const b=e.target.closest("[data-buy]");if(!b)return;state.have.add(b.dataset.buy);save();render();toast(b.dataset.buy+" moved to your kitchen")});
+$("#batchSel").onclick=e=>{const b=e.target.closest("[data-bstep]");if(!b)return;const r=all().find(x=>x.id===b.dataset.id);if(!r)return;const cur=+state.batch[r.id]||r.serves;const next=cur+ +b.dataset.bstep;if(next<=0){delete state.batch[r.id]}else state.batch[r.id]=next;save();render()};
+$("#clearBatch").onclick=e=>{const b=e.target;if(!Object.keys(state.batch).length)return;if(b.dataset.sure){state.batch={};save();render();b.textContent="Clear";delete b.dataset.sure}else{b.dataset.sure=1;b.textContent="Tap again to clear"}};
+const FREEZES=r=>r.tags.includes("freezer")||r.tags.includes("batch cook");
+$("#pickBatch").onclick=()=>{
+  const draw=()=>{const list=all().slice().sort((a,b)=>(FREEZES(b)-FREEZES(a))||a.name.localeCompare(b.name));
+    $("#pickList").innerHTML=list.map(r=>`<button class="card" aria-pressed="${!!state.batch[r.id]}" data-bpick="${r.id}"><h3>${esc(r.name)}</h3><span class="tick">✓</span><span class="meta"><span>${fmtTime(r.time)}</span><span>Serves ${r.serves}</span>${FREEZES(r)?`<span style="color:var(--herb)">Freezes well</span>`:""}</span></button>`).join("")};
+  $("#sheetBody").innerHTML=`<button class="back" id="closeSheet">‹ Back</button><h2>Pick recipes</h2><p class="hint">Tap to add or remove. Portions are set on the next screen.</p><div class="list pick" id="pickList"></div><button class="btn" id="pickDone">Done</button>`;
+  draw();$("#sheet").hidden=false;$("#sheet").scrollTop=0;document.body.style.overflow="hidden";
+  $("#closeSheet").onclick=$("#pickDone").onclick=()=>{closeSheet();render()};
+  $("#pickList").onclick=e=>{const b=e.target.closest("[data-bpick]");if(!b)return;const r=all().find(x=>x.id===b.dataset.bpick);if(state.batch[r.id])delete state.batch[r.id];else state.batch[r.id]=r.serves;save();draw()};
+};
+
 let tt;function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,1800)}
-function render(){renderHome();renderRecipes();renderPantry();renderCook();renderShop()}
+function render(){renderHome();renderRecipes();renderPantry();renderCook();renderShop();renderBatch()}
 render();
 
 </script>
