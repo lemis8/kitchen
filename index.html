@@ -526,9 +526,9 @@ function save(){
 }
 try{const l=localStorage.getItem("kitchen");if(l)apply(JSON.parse(l))}catch(e){}
 const SEEDS=[{id:"butcher-dec-2026",items:[["Thin sliced steak for bulgogi","1kg"],["Steaks (sirloin or ribeye)","4"],["Beef mince","1kg"],["Lamb mince","500g to 1kg"],["Chicken breast","1kg"],["Chicken mince","500g"],["Chicken niblets","1 to 1.5kg"],["Diced lamb","500g"]].map(([n,q])=>({n,q,shop:"Butcher"}))}];
-const BOUGHT=[{id:"bought-2026-12-19",drop:["thin sliced steak","steaks","beef mince","lamb mince","chicken mince"],have:["steak","ribeye steak","beef mince","lamb mince","chicken mince"]}];
+const BOUGHT=[{id:"bought-2026-12-19",drop:["thin sliced steak","steaks","beef mince","lamb mince","chicken mince"],have:["steak","ribeye steak","beef mince","lamb mince","chicken mince"]},{id:"fix-chicken-2026-12-19",drop:[],have:["chicken breast"],remove:["chicken mince"]}];
 SEEDS.forEach(sd=>{if(!state.seeds.includes(sd.id)){sd.items.forEach(x=>state.extra.push({id:"x"+Date.now()+Math.random().toString(36).slice(2,6),...x}));state.seeds.push(sd.id);save()}});
-BOUGHT.forEach(b=>{if(state.seeds.includes(b.id))return;state.extra=state.extra.filter(x=>!b.drop.some(d=>x.n.toLowerCase().includes(d)));b.have.forEach(k=>state.have.add(k));state.seeds.push(b.id);save()});
+BOUGHT.forEach(b=>{if(state.seeds.includes(b.id))return;state.extra=state.extra.filter(x=>!b.drop.some(d=>x.n.toLowerCase().includes(d)));b.have.forEach(k=>state.have.add(k));(b.remove||[]).forEach(k=>state.have.delete(k));state.seeds.push(b.id);save()});
 $("#saveState").textContent="Saved on this phone";
 
 /* ---------- navigation ---------- */
