@@ -157,20 +157,22 @@ details.acc summary::after{content:"+";font-size:1.3rem;color:var(--muted);margi
 details.acc[open] summary::after{content:"−"}
 details.acc .pantry{padding:0 16px 16px}
 .kgroups{display:grid;gap:12px}
-.ptabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px;margin-inline:-2px}
-.ptabs::-webkit-scrollbar{display:none}
-.ptab{flex:none;display:grid;gap:1px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:9px 14px}
-.ptab b{font-weight:700;font-size:.92rem}
-.ptab span{font-size:.75rem;color:var(--muted)}
-.ptab[aria-selected="true"]{background:var(--herb);border-color:var(--herb);color:var(--surface)}
-.ptab[aria-selected="true"] span{color:inherit;opacity:.85}
+.ptabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:var(--sunk);border-radius:14px;padding:4px}
+.ptab{display:grid;gap:0;justify-items:center;text-align:center;border:0;background:none;border-radius:11px;padding:7px 2px;color:var(--muted)}
+.ptab b{font-weight:700;font-size:.78rem;line-height:1.2}
+.ptab span{font-size:.7rem}
+.ptab[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0 / .08)}
 .pbox{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:14px}
 .pbox-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .pbox-h h3{font-size:1.1rem;font-weight:600}
 .pbox-h span{color:var(--muted);font-size:.85rem}
-.pbox .pantry{gap:8px}
-.pbox .pantry .chip{font-size:.9rem;padding:7px 13px}
-.pantry .chip[aria-pressed="true"]::before{content:"✓ ";font-weight:700}
+.plist{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
+.pitem{display:flex;align-items:center;gap:10px;min-width:0;padding:11px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font-size:.95rem;color:var(--ink)}
+.pitem .box{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:var(--surface);font-size:.7rem;font-weight:700}
+.pitem[aria-pressed="true"] .box{background:var(--herb);border-color:var(--herb)}
+.pitem[aria-pressed="true"] .box::after{content:"✓"}
+.pitem[aria-pressed="false"]{color:var(--muted)}
+.linkbtn{border:0;background:none;color:var(--herb);font-weight:700;font-size:.85rem;padding:0}
 .pbox .sub{font-size:.85rem;color:var(--muted);font-weight:700;margin-top:4px}
 </style>
 
@@ -544,17 +546,17 @@ $("#clearPantry").onclick=e=>{const b=e.target;if(b.dataset.sure){state.have.cle
 const cap=k=>k.charAt(0).toUpperCase()+k.slice(1);
 const sortedItems=g=>[...PANTRY[g]].sort((a,b)=>a.localeCompare(b));
 let pgroup=Object.keys(PANTRY)[0];
-function chipHtml(k){return `<button class="chip" aria-pressed="${state.have.has(k)}" data-k="${esc(k)}">${esc(cap(k))}</button>`}
+function chipHtml(k){return `<button class="pitem" aria-pressed="${state.have.has(k)}" data-k="${esc(k)}"><span class="box"></span><span>${esc(cap(k))}</span></button>`}
 function renderPantry(){
   const groups=Object.keys(PANTRY);
-  const tabs=`<div class="ptabs" role="tablist">${groups.map(g=>{const n=PANTRY[g].filter(k=>state.have.has(k)).length;return `<button class="ptab" role="tab" data-pg="${esc(g)}" aria-selected="${!pquery&&g===pgroup}"><b>${esc(g)}</b><span>${n} of ${PANTRY[g].length}</span></button>`}).join("")}</div>`;
+  const tabs=`<div class="ptabs" role="tablist">${groups.map(g=>{const n=PANTRY[g].filter(k=>state.have.has(k)).length;return `<button class="ptab" role="tab" data-pg="${esc(g)}" aria-selected="${!pquery&&g===pgroup}"><b>${esc(g==="Meat and fish"?"Meat & fish":g)}</b><span>${n} of ${PANTRY[g].length}</span></button>`}).join("")}</div>`;
   let box;
   if(pquery){
-    const parts=groups.map(g=>{const f=sortedItems(g).filter(k=>k.includes(pquery));return f.length?`<div class="sub">${esc(g)}</div><div class="pantry">${f.map(chipHtml).join("")}</div>`:""}).join("");
+    const parts=groups.map(g=>{const f=sortedItems(g).filter(k=>k.includes(pquery));return f.length?`<div class="sub">${esc(g)}</div><div class="plist">${f.map(chipHtml).join("")}</div>`:""}).join("");
     box=parts?`<div class="pbox">${parts}</div>`:`<div class="empty">Nothing matches "${esc(pquery)}".</div>`;
   }else{
     const items=sortedItems(pgroup);const n=items.filter(k=>state.have.has(k)).length;
-    box=`<div class="pbox"><div class="pbox-h"><h3>${esc(pgroup)}</h3><span>${n} of ${items.length} ticked</span></div>${pgroup==="Spices"?`<button class="chip" data-spices="1" style="border-style:dashed;justify-self:start">Tick all the usual spices</button>`:""}<div class="pantry">${items.map(chipHtml).join("")}</div></div>`;
+    box=`<div class="pbox"><div class="pbox-h"><h3>${esc(pgroup)}</h3>${pgroup==="Spices"?`<button class="linkbtn" data-spices="1">Tick all</button>`:`<span>${n} of ${items.length}</span>`}</div><div class="plist">${items.map(chipHtml).join("")}</div></div>`;
   }
   $("#pantry").innerHTML=tabs+box;
   $("#haveCount").textContent=state.have.size+" ticked";
