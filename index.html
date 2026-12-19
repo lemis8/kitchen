@@ -103,6 +103,7 @@ form.add label{display:grid;gap:4px;font-weight:600;font-size:.88rem}
 form.add input,form.add textarea{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface);font-weight:400}
 form.add textarea{min-height:120px;resize:vertical}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+select.search{appearance:none;-webkit-appearance:none}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:.9rem;z-index:30}
 .empty{background:var(--surface);border:1px dashed var(--line);border-radius:var(--r);padding:16px;color:var(--muted)}
 @media (prefers-reduced-motion:no-preference){.card,.chip,.tabs button{transition:background .15s,border-color .15s}}
@@ -228,8 +229,14 @@ details.acc .pantry{padding:0 16px 16px}
     <div class="section-h"><h2>This week's meals</h2><span id="planCount"></span></div>
     <div id="planList" class="list"></div>
     <div class="section-h"><h2>Shopping list</h2><span id="shopNote"></span></div>
-    <p class="hint">Only what you don't already have. Tick items as you buy them and they move into your kitchen.</p>
-    <ul class="ing shop" id="shopList"></ul>
+    <p class="hint">Split by where you buy it. Tick items as you buy them and they move into your kitchen.</p>
+    <div id="shopList" class="kgroups"></div>
+    <form class="pbox" id="extraForm" autocomplete="off">
+      <div class="pbox-h"><h3>Add something else</h3><span>for stocking up</span></div>
+      <input class="search" id="xName" placeholder="e.g. Lamb chops" required>
+      <div class="two"><input class="search" id="xQty" placeholder="Amount, e.g. 1kg"><select class="search" id="xShop"><option>Butcher</option><option>Supermarket</option></select></div>
+      <button class="btn" type="submit" style="justify-self:start">Add to list</button>
+    </form>
     <div class="row"><button class="btn" id="copyShop">Copy list</button><button class="btn ghost" id="clearPlan">Clear the week</button></div>
     <textarea id="copyFallback" hidden readonly style="width:100%;min-height:140px"></textarea>
   </section>
@@ -468,7 +475,7 @@ const PANTRY = {
 const $=s=>document.querySelector(s);
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ALLKEYS=new Set(Object.values(PANTRY).flat());
-let state={have:new Set([...PANTRY.Spices,"rice","flour","sugar","soy sauce","garlic","onion"]),plan:[],got:[],custom:[],batch:{}};
+let state={have:new Set([...PANTRY.Spices,"rice","flour","sugar","soy sauce","garlic","onion"]),plan:[],got:[],custom:[],batch:{},extra:[],seeds:[]};
 let filter="All", query="", pquery="", ref=null, writeTimer=null, lastWritten="";
 
 function all(){return RECIPES.concat(state.custom)}
@@ -485,14 +492,16 @@ function fmtTime(m){return m>=60?(Math.floor(m/60)+" hr"+(m%60?" "+m%60+" min":"
 function gasNote(r){return r.s.join(" ").match(/gas mark [0-9]+( to [0-9]+)?/i)?.[0]}
 
 /* ---------- storage ---------- */
-function snapshot(){return {have:[...state.have],plan:state.plan,got:state.got,custom:state.custom,batch:state.batch}}
-function apply(d){if(!d)return;state.have=new Set(d.have||[]);state.plan=d.plan||[];state.got=d.got||[];state.custom=d.custom||[];state.batch=d.batch||{};render()}
+function snapshot(){return {have:[...state.have],plan:state.plan,got:state.got,custom:state.custom,batch:state.batch,extra:state.extra,seeds:state.seeds}}
+function apply(d){if(!d)return;state.have=new Set(d.have||[]);state.plan=d.plan||[];state.got=d.got||[];state.custom=d.custom||[];state.batch=d.batch||{};state.extra=d.extra||[];state.seeds=d.seeds||[];render()}
 function save(){
   const body=snapshot(); const json=JSON.stringify(body);
   try{localStorage.setItem("kitchen",json)}catch(e){}
   
 }
 try{const l=localStorage.getItem("kitchen");if(l)apply(JSON.parse(l))}catch(e){}
+const SEEDS=[{id:"butcher-dec-2026",items:[["Thin sliced steak for bulgogi","1kg"],["Steaks (sirloin or ribeye)","4"],["Beef mince","1kg"],["Lamb mince","500g to 1kg"],["Chicken breast","1kg"],["Chicken mince","500g"],["Chicken niblets","1 to 1.5kg"],["Diced lamb","500g"]].map(([n,q])=>({n,q,shop:"Butcher"}))}];
+SEEDS.forEach(sd=>{if(!state.seeds.includes(sd.id)){sd.items.forEach(x=>state.extra.push({id:"x"+Date.now()+Math.random().toString(36).slice(2,6),...x}));state.seeds.push(sd.id);save()}});
 $("#saveState").textContent="Saved on this phone";
 
 /* ---------- navigation ---------- */
@@ -604,6 +613,8 @@ function renderCook(){
 
 /* ---------- shopping ---------- */
 function togglePlan(id){state.plan.includes(id)?state.plan=state.plan.filter(x=>x!==id):state.plan.push(id);save();render();toast(state.plan.includes(id)?"Added to this week":"Removed from this week")}
+const BUTCHER=new Set(["chicken thighs","chicken breast","chicken niblets","chicken wings","chicken mince","chicken legs","beef mince","lamb mince","lamb","steak","bulgogi beef","beef sausage"]);
+const shopOf=k=>BUTCHER.has(k)?"Butcher":"Supermarket";
 function shopItems(){
   const map=new Map();
   state.plan.forEach(id=>{const r=all().find(x=>x.id===id);if(!r)return;missing(r).forEach(k=>{if(!map.has(k))map.set(k,[]);map.get(k).push(r.name)})});
@@ -617,13 +628,25 @@ function renderShop(){
   const items=shopItems();
   $("#shopCount").hidden=!items.length;$("#shopCount").textContent=items.length;
   $("#shopNote").textContent=items.length?items.length+" item"+(items.length===1?"":"s"):"";
-  $("#shopList").innerHTML=items.length?items.map(x=>`<li><button class="dot" aria-label="Bought ${esc(x.k)}" aria-pressed="false" data-buy="${esc(x.k)}"></button><span>${esc(cap(x.k))}<br><span class="for">${esc(x.f.join(", "))}</span></span><span class="for">${x.g}</span></li>`).join(""):`<li class="basic"><span></span><span class="hint">${plan.length?"You already have everything for these meals.":"Your list fills in when you pick meals."}</span></li>`;
+  const total=items.length+state.extra.length;
+  $("#shopCount").hidden=!total;$("#shopCount").textContent=total;
+  $("#shopNote").textContent=total?total+" item"+(total===1?"":"s"):"";
+  const sec=shop=>{
+    const rec=items.filter(x=>shopOf(x.k)===shop), ex=state.extra.filter(x=>x.shop===shop);
+    if(!rec.length&&!ex.length)return"";
+    return `<div class="pbox" style="padding:0;gap:0"><div class="pbox-h" style="padding:14px 16px 6px"><h3>${shop==="Butcher"?"Butcher":"Sainsbury's or Waitrose"}</h3><span>${rec.length+ex.length}</span></div><ul class="ing shop" style="border:0;background:none">${
+      rec.map(x=>`<li><button class="dot" aria-label="Bought ${esc(x.k)}" aria-pressed="false" data-buy="${esc(x.k)}"></button><span>${esc(cap(x.k))}<br><span class="for">${esc(x.f.join(", "))}</span></span><span class="for">${esc(x.g)}</span></li>`).join("")
+    }${
+      ex.map(x=>`<li><button class="dot" aria-label="Bought ${esc(x.n)}" aria-pressed="false" data-xbuy="${x.id}"></button><span>${esc(x.n)}<br><span class="for">Stock up</span></span><span class="for">${esc(x.q||"")}<button class="linkbtn" style="margin-left:10px;color:var(--muted)" aria-label="Remove ${esc(x.n)}" data-xdel="${x.id}">✕</button></span></li>`).join("")
+    }</ul></div>`};
+  $("#shopList").innerHTML=(sec("Butcher")+sec("Supermarket"))||`<div class="empty">${plan.length?"You already have everything for these meals.":"Your list fills in when you pick meals, or add something below."}</div>`;
 }
-$("#shopList").onclick=e=>{const b=e.target.closest("[data-buy]");if(!b)return;state.have.add(b.dataset.buy);save();render();toast(b.dataset.buy+" moved to your kitchen")};
+$("#extraForm").onsubmit=e=>{e.preventDefault();const n=$("#xName").value.trim();if(!n)return;state.extra.push({id:"x"+Date.now(),n,q:$("#xQty").value.trim(),shop:$("#xShop").value});$("#xName").value="";$("#xQty").value="";save();render();toast("Added to the list")};
+$("#shopList").onclick=e=>{const xb=e.target.closest("[data-xbuy],[data-xdel]");if(xb){const id=xb.dataset.xbuy||xb.dataset.xdel;const it=state.extra.find(x=>x.id===id);state.extra=state.extra.filter(x=>x.id!==id);if(xb.dataset.xbuy&&it){const k=it.n.toLowerCase();const key=[...ALLKEYS].find(a=>k.includes(a));if(key)state.have.add(key)}save();render();toast(xb.dataset.xbuy?"Bought":"Removed");return}const b=e.target.closest("[data-buy]");if(!b)return;state.have.add(b.dataset.buy);save();render();toast(b.dataset.buy+" moved to your kitchen")};
 $("#clearPlan").onclick=e=>{const b=e.target;if(!state.plan.length)return;if(b.dataset.sure){state.plan=[];save();render();b.textContent="Clear the week";delete b.dataset.sure}else{b.dataset.sure=1;b.textContent="Tap again to clear"}};
 $("#copyShop").onclick=async()=>{
-  const items=shopItems();if(!items.length){toast("Nothing to copy yet");return}
-  let txt="",g="";items.forEach(x=>{if(x.g!==g){g=x.g;txt+=(txt?"\n":"")+g.toUpperCase()+"\n"}txt+="• "+x.k+"\n"});
+  const items=shopItems();if(!items.length&&!state.extra.length){toast("Nothing to copy yet");return}
+  let txt="";["Butcher","Supermarket"].forEach(sh=>{const rec=items.filter(x=>shopOf(x.k)===sh),ex=state.extra.filter(x=>x.shop===sh);if(!rec.length&&!ex.length)return;txt+=(txt?"\n":"")+(sh==="Butcher"?"BUTCHER":"SAINSBURY'S / WAITROSE")+"\n";rec.forEach(x=>txt+="• "+cap(x.k)+"\n");ex.forEach(x=>txt+="• "+x.n+(x.q?" ("+x.q+")":"")+"\n")});
   try{await navigator.clipboard.writeText(txt);toast("List copied")}catch(e){const t=$("#copyFallback");t.hidden=false;t.value=txt;t.select();toast("Select and copy the list below")}
 };
 
