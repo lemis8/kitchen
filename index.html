@@ -270,7 +270,7 @@ s:["Heat 1 tbsp oil in the pan on high. Beat the eggs, pour them in and scramble
 n:"Freshly cooked rice goes mushy. If you only have fresh rice, spread it on a tray for 10 minutes to dry out first."},
 
 {id:"bulgogi",name:"Beef Bulgogi",cat:"Rice",time:20,serves:2,tags:["quick","freezer","high protein"],kit:"Large frying pan",src:"Your recipe",
-i:[["500g","thinly sliced beef (from the butcher)","bulgogi beef"],["1/4 cup","soy sauce","soy sauce"],["2 tbsp","brown sugar","brown sugar"],["1 tbsp","sesame oil","sesame oil"],["1 tbsp","gochujang","gochujang"],["1 tbsp","oyster sauce","oyster sauce"],["1 tbsp","hoisin sauce","hoisin"],["1 tbsp","ginger, grated (or 1 tsp paste)","ginger"],["3 cloves","garlic, minced (or 1 tbsp paste)","garlic"],["3","spring onions, sliced","spring onions"],["1 tsp","sesame seeds","sesame seeds",1],["","rice to serve","rice"]],
+i:[["500g","thin sliced steak for bulgogi (from the butcher)","thin sliced steak"],["1/4 cup","soy sauce","soy sauce"],["2 tbsp","brown sugar","brown sugar"],["1 tbsp","sesame oil","sesame oil"],["1 tbsp","gochujang","gochujang"],["1 tbsp","oyster sauce","oyster sauce"],["1 tbsp","hoisin sauce","hoisin"],["1 tbsp","ginger, grated (or 1 tsp paste)","ginger"],["3 cloves","garlic, minced (or 1 tbsp paste)","garlic"],["3","spring onions, sliced","spring onions"],["1 tsp","sesame seeds","sesame seeds",1],["","rice to serve","rice"]],
 s:["Mix the soy sauce, brown sugar, sesame oil, gochujang, oyster sauce, hoisin, ginger and garlic in a bowl.","Add the beef and most of the spring onions. Mix well and marinate for at least 30 minutes, or overnight.","Heat a large pan on high with a little oil until very hot.","Cook the beef in batches so it sears rather than stews, 2 to 3 minutes per batch.","Serve on rice, topped with the rest of the spring onions and sesame seeds."],
 n:"Freezer trick: bag the raw beef in 250g portions WITH the marinade and freeze flat. Defrost overnight in the fridge and it's ready to cook."},
 
@@ -464,7 +464,7 @@ s:["Mix the soy sauce, honey, garlic, sesame oil and chilli.","Brush over the sa
 ];
 
 const PANTRY = {
- "Meat and fish":["chicken thighs","chicken breast","chicken niblets","chicken wings","chicken mince","beef mince","lamb mince","lamb","steak","bulgogi beef","beef sausage","salmon","prawns","tuna","eggs","egg whites"],
+ "Meat and fish":["chicken thighs","chicken breast","chicken niblets","chicken wings","chicken mince","beef mince","lamb mince","lamb","steak","thin sliced steak","beef sausage","salmon","prawns","tuna","eggs","egg whites"],
  "Fridge":["milk","butter","ghee","double cream","greek yogurt","plain yogurt","creme fraiche","buttermilk","cream cheese","parmesan","cheddar","mozzarella","gouda","mayo"],
  "Fresh":["pak choi","onion","red onion","shallot","garlic","ginger","spring onions","red pepper","red chillies","green chillies","tomatoes","cherry tomatoes","potatoes","carrot","mushrooms","spinach","green beans","cucumber","lettuce","cauliflower","lemon","lime","coriander","parsley","chives","dill","oregano","rosemary","berries","strawberries","banana","asparagus","pomegranate","ciabatta","bread"],
  "Cupboard":["rice","spaghetti","linguine","ramen noodles","miso paste","oats","flour","self raising flour","cornflour","breadcrumbs","sugar","brown sugar","icing sugar","honey","dates","tinned tomatoes","passata","tomato puree","pasta sauce","coconut milk","stock cubes","soy sauce","oyster sauce","hoisin","sesame oil","gochujang","thai curry paste","chilli paste","red pepper paste","rice vinegar","vinegar","mustard","franks","kodiak","coffee","cocoa","vanilla","cake batter extract","baking powder","bicarb","biscoff","biscoff biscuits","cake mix","evaporated milk","condensed milk","sofrito","sazon","sesame seeds","dried chillies","protein powder","sweetener","sugar free syrup","powdered peanut butter"],
@@ -481,7 +481,7 @@ let filter="All", query="", pquery="", ref=null, writeTimer=null, lastWritten=""
 function all(){return RECIPES.concat(state.custom)}
 function req(r){return [...new Set(r.i.filter(x=>x[2]&&!x[3]).map(x=>x[2]))]}
 const FLEX=new Set([...PANTRY.Spices,"coriander","parsley","chives","dill","oregano","rosemary","thyme","sesame seeds","chilli flakes","spring onions","lemon","lime","honey","sugar","brown sugar","icing sugar","vanilla","berries","pomegranate","mustard","vinegar","rice vinegar","oyster sauce","hoisin","sesame oil","tomato puree","green chillies","red chillies","dried chillies","chilli paste","miso paste","pak choi","sofrito","sazon","protein powder","cocoa"]);
-const SUBS={"onion":["red onion","shallot"],"red onion":["onion","shallot"],"shallot":["onion","red onion"],"chicken thighs":["chicken breast"],"chicken breast":["chicken thighs"],"spaghetti":["linguine"],"ramen noodles":["spaghetti","linguine"],"linguine":["spaghetti"],"greek yogurt":["plain yogurt"],"plain yogurt":["greek yogurt"],"double cream":["creme fraiche"],"creme fraiche":["double cream","greek yogurt"],"tinned tomatoes":["passata","tomatoes"],"passata":["tinned tomatoes"],"tomatoes":["tinned tomatoes","passata","cherry tomatoes"],"cherry tomatoes":["tomatoes"],"ghee":["butter"],"butter":["ghee"],"garlic":["garlic powder"],"ginger":["ginger powder"],"buttermilk":["milk"],"beef mince":["lamb mince"],"lamb mince":["beef mince"],"self raising flour":["flour"],"lamb":["lamb mince"],"red pepper paste":["tomato puree"],"pasta sauce":["passata","tinned tomatoes"],"bulgogi beef":["steak"],"cheddar":["mozzarella"],"mozzarella":["cheddar"],"gouda":["cheddar"]};
+const SUBS={"onion":["red onion","shallot"],"red onion":["onion","shallot"],"shallot":["onion","red onion"],"chicken thighs":["chicken breast"],"chicken breast":["chicken thighs"],"spaghetti":["linguine"],"ramen noodles":["spaghetti","linguine"],"linguine":["spaghetti"],"greek yogurt":["plain yogurt"],"plain yogurt":["greek yogurt"],"double cream":["creme fraiche"],"creme fraiche":["double cream","greek yogurt"],"tinned tomatoes":["passata","tomatoes"],"passata":["tinned tomatoes"],"tomatoes":["tinned tomatoes","passata","cherry tomatoes"],"cherry tomatoes":["tomatoes"],"ghee":["butter"],"butter":["ghee"],"garlic":["garlic powder"],"ginger":["ginger powder"],"buttermilk":["milk"],"beef mince":["lamb mince"],"lamb mince":["beef mince"],"self raising flour":["flour"],"lamb":["lamb mince"],"red pepper paste":["tomato puree"],"pasta sauce":["passata","tinned tomatoes"],"thin sliced steak":["steak"],"cheddar":["mozzarella"],"mozzarella":["cheddar"],"gouda":["cheddar"]};
 function analyse(r){
   const need=[],skip=[],swap={};
   req(r).forEach(k=>{if(state.have.has(k))return;const s=(SUBS[k]||[]).find(x=>state.have.has(x));if(s){swap[k]=s;return}(FLEX.has(k)?skip:need).push(k)});
@@ -493,7 +493,7 @@ function gasNote(r){return r.s.join(" ").match(/gas mark [0-9]+( to [0-9]+)?/i)?
 
 /* ---------- storage ---------- */
 function snapshot(){return {have:[...state.have],plan:state.plan,got:state.got,custom:state.custom,batch:state.batch,extra:state.extra,seeds:state.seeds}}
-function apply(d){if(!d)return;state.have=new Set(d.have||[]);state.plan=d.plan||[];state.got=d.got||[];state.custom=d.custom||[];state.batch=d.batch||{};state.extra=d.extra||[];state.seeds=d.seeds||[];render()}
+function apply(d){if(!d)return;state.have=new Set(d.have||[]);state.plan=d.plan||[];state.got=d.got||[];state.custom=d.custom||[];state.batch=d.batch||{};state.extra=d.extra||[];state.seeds=d.seeds||[];if(state.have.delete("bulgogi beef"))state.have.add("thin sliced steak");render()}
 function save(){
   const body=snapshot(); const json=JSON.stringify(body);
   try{localStorage.setItem("kitchen",json)}catch(e){}
@@ -613,7 +613,7 @@ function renderCook(){
 
 /* ---------- shopping ---------- */
 function togglePlan(id){state.plan.includes(id)?state.plan=state.plan.filter(x=>x!==id):state.plan.push(id);save();render();toast(state.plan.includes(id)?"Added to this week":"Removed from this week")}
-const BUTCHER=new Set(["chicken thighs","chicken breast","chicken niblets","chicken wings","chicken mince","chicken legs","beef mince","lamb mince","lamb","steak","bulgogi beef","beef sausage"]);
+const BUTCHER=new Set(["chicken thighs","chicken breast","chicken niblets","chicken wings","chicken mince","chicken legs","beef mince","lamb mince","lamb","steak","thin sliced steak","beef sausage"]);
 const shopOf=k=>BUTCHER.has(k)?"Butcher":"Supermarket";
 function shopItems(){
   const map=new Map();
@@ -628,25 +628,26 @@ function renderShop(){
   const items=shopItems();
   $("#shopCount").hidden=!items.length;$("#shopCount").textContent=items.length;
   $("#shopNote").textContent=items.length?items.length+" item"+(items.length===1?"":"s"):"";
-  const total=items.length+state.extra.length;
+  const total=items.length+state.extra.filter(x=>!items.some(r=>x.n.toLowerCase().includes(r.k))).length;
   $("#shopCount").hidden=!total;$("#shopCount").textContent=total;
   $("#shopNote").textContent=total?total+" item"+(total===1?"":"s"):"";
   const sec=shop=>{
-    const rec=items.filter(x=>shopOf(x.k)===shop), ex=state.extra.filter(x=>x.shop===shop);
+    const rec=items.filter(x=>shopOf(x.k)===shop).map(x=>({...x,q:(state.extra.find(e=>e.n.toLowerCase().includes(x.k))||{}).q}));
+    const ex=state.extra.filter(x=>x.shop===shop&&!items.some(r=>x.n.toLowerCase().includes(r.k)));
     if(!rec.length&&!ex.length)return"";
     return `<div class="pbox" style="padding:0;gap:0"><div class="pbox-h" style="padding:14px 16px 6px"><h3>${shop==="Butcher"?"Butcher":"Sainsbury's or Waitrose"}</h3><span>${rec.length+ex.length}</span></div><ul class="ing shop" style="border:0;background:none">${
-      rec.map(x=>`<li><button class="dot" aria-label="Bought ${esc(x.k)}" aria-pressed="false" data-buy="${esc(x.k)}"></button><span>${esc(cap(x.k))}<br><span class="for">${esc(x.f.join(", "))}</span></span><span class="for">${esc(x.g)}</span></li>`).join("")
+      rec.map(x=>`<li><button class="dot" aria-label="Bought ${esc(x.k)}" aria-pressed="false" data-buy="${esc(x.k)}"></button><span>${esc(cap(x.k))}<br><span class="for">${esc(x.f.join(", "))}</span></span><span class="for">${esc(x.q||x.g)}</span></li>`).join("")
     }${
       ex.map(x=>`<li><button class="dot" aria-label="Bought ${esc(x.n)}" aria-pressed="false" data-xbuy="${x.id}"></button><span>${esc(x.n)}<br><span class="for">Stock up</span></span><span class="for">${esc(x.q||"")}<button class="linkbtn" style="margin-left:10px;color:var(--muted)" aria-label="Remove ${esc(x.n)}" data-xdel="${x.id}">✕</button></span></li>`).join("")
     }</ul></div>`};
   $("#shopList").innerHTML=(sec("Butcher")+sec("Supermarket"))||`<div class="empty">${plan.length?"You already have everything for these meals.":"Your list fills in when you pick meals, or add something below."}</div>`;
 }
 $("#extraForm").onsubmit=e=>{e.preventDefault();const n=$("#xName").value.trim();if(!n)return;state.extra.push({id:"x"+Date.now(),n,q:$("#xQty").value.trim(),shop:$("#xShop").value});$("#xName").value="";$("#xQty").value="";save();render();toast("Added to the list")};
-$("#shopList").onclick=e=>{const xb=e.target.closest("[data-xbuy],[data-xdel]");if(xb){const id=xb.dataset.xbuy||xb.dataset.xdel;const it=state.extra.find(x=>x.id===id);state.extra=state.extra.filter(x=>x.id!==id);if(xb.dataset.xbuy&&it){const k=it.n.toLowerCase();const key=[...ALLKEYS].find(a=>k.includes(a));if(key)state.have.add(key)}save();render();toast(xb.dataset.xbuy?"Bought":"Removed");return}const b=e.target.closest("[data-buy]");if(!b)return;state.have.add(b.dataset.buy);save();render();toast(b.dataset.buy+" moved to your kitchen")};
+$("#shopList").onclick=e=>{const xb=e.target.closest("[data-xbuy],[data-xdel]");if(xb){const id=xb.dataset.xbuy||xb.dataset.xdel;const it=state.extra.find(x=>x.id===id);state.extra=state.extra.filter(x=>x.id!==id);if(xb.dataset.xbuy&&it){const k=it.n.toLowerCase();const key=[...ALLKEYS].find(a=>k.includes(a));if(key)state.have.add(key)}save();render();toast(xb.dataset.xbuy?"Bought":"Removed");return}const b=e.target.closest("[data-buy]");if(!b)return;state.extra=state.extra.filter(x=>!x.n.toLowerCase().includes(b.dataset.buy));state.have.add(b.dataset.buy);save();render();toast(b.dataset.buy+" moved to your kitchen")};
 $("#clearPlan").onclick=e=>{const b=e.target;if(!state.plan.length)return;if(b.dataset.sure){state.plan=[];save();render();b.textContent="Clear the week";delete b.dataset.sure}else{b.dataset.sure=1;b.textContent="Tap again to clear"}};
 $("#copyShop").onclick=async()=>{
   const items=shopItems();if(!items.length&&!state.extra.length){toast("Nothing to copy yet");return}
-  let txt="";["Butcher","Supermarket"].forEach(sh=>{const rec=items.filter(x=>shopOf(x.k)===sh),ex=state.extra.filter(x=>x.shop===sh);if(!rec.length&&!ex.length)return;txt+=(txt?"\n":"")+(sh==="Butcher"?"BUTCHER":"SAINSBURY'S / WAITROSE")+"\n";rec.forEach(x=>txt+="• "+cap(x.k)+"\n");ex.forEach(x=>txt+="• "+x.n+(x.q?" ("+x.q+")":"")+"\n")});
+  let txt="";["Butcher","Supermarket"].forEach(sh=>{const rec=items.filter(x=>shopOf(x.k)===sh),ex=state.extra.filter(x=>x.shop===sh&&!items.some(r=>x.n.toLowerCase().includes(r.k)));if(!rec.length&&!ex.length)return;txt+=(txt?"\n":"")+(sh==="Butcher"?"BUTCHER":"SAINSBURY'S / WAITROSE")+"\n";rec.forEach(x=>txt+="• "+cap(x.k)+"\n");ex.forEach(x=>txt+="• "+x.n+(x.q?" ("+x.q+")":"")+"\n")});
   try{await navigator.clipboard.writeText(txt);toast("List copied")}catch(e){const t=$("#copyFallback");t.hidden=false;t.value=txt;t.select();toast("Select and copy the list below")}
 };
 
