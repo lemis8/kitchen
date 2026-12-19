@@ -15,7 +15,7 @@
 <title>Lemis' Kitchen</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap">
+
 <style>
 :root{padding-top:env(safe-area-inset-top,0px)}
 body{margin:0}
@@ -25,8 +25,8 @@ img{max-width:100%}
 :root{
   --bg:#FBF3F8; --surface:#FFFFFF; --sunk:#F4E6F0; --ink:#3B2A40; --muted:#8B7592; --line:#EEDCEA;
   --accent:#E26FA3; --accent-ink:#FFFFFF; --herb:#8E6CCB; --herb-soft:#EFE7FB; --warn:#C24F82; --warn-soft:#FCE4EF;
-  --display:"Fredoka", "Avenir Next", system-ui, sans-serif;
-  --body:"Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display:-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, system-ui, sans-serif;
+  --body:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif;
   --r:18px;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
@@ -40,7 +40,7 @@ img{max-width:100%}
 html,body{background:var(--bg)}
 body{color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;padding-inline:16px;padding-block:0 calc(env(safe-area-inset-bottom,0px) + 96px)}
 .wrap{max-width:720px;margin:0 auto}
-h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1,h2,h3{font-family:var(--display);letter-spacing:-.01em;font-weight:700;text-wrap:balance;margin:0;line-height:1.15}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
@@ -192,6 +192,10 @@ details.acc .pantry{padding:0 16px 16px}
 .bsel,.card{border-radius:var(--r)}
 .btn{border-radius:14px}
 .chips .chip[aria-pressed="true"]{background:var(--herb);border-color:var(--herb)}
+.ctl{display:grid;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.ctl span{font-size:.75rem;color:var(--muted);font-weight:600}
+.ctl select{appearance:none;-webkit-appearance:none;border:0;background:none;font:inherit;font-weight:600;color:var(--ink);padding:0;width:100%}
+.card .meta .cat{color:var(--herb);font-weight:600}
 </style>
 
 </head>
@@ -211,6 +215,7 @@ details.acc .pantry{padding:0 16px 16px}
 
   <section class="view" id="view-recipes" hidden>
     <input class="search" id="q" type="search" placeholder="Search recipes or ingredients" autocomplete="off">
+    <div class="two" style="margin-top:10px"><label class="ctl"><span>Sort</span><select id="sortSel"><option value="best">Best match</option><option value="protein">Most protein</option><option value="quick">Quickest</option><option value="az">A to Z</option><option value="ready">Ready to cook first</option></select></label><label class="ctl"><span>Show</span><select id="catSel"></select></label></div>
     <div class="crumb" id="crumb"></div>
     <div class="list" id="recipeList"></div>
     <button class="btn ghost" id="openAdd">Add a recipe</button>
@@ -501,7 +506,7 @@ const $=s=>document.querySelector(s);
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ALLKEYS=new Set(Object.values(PANTRY).flat());
 let state={have:new Set([...PANTRY.Spices,"rice","flour","sugar","soy sauce","garlic","onion"]),plan:[],got:[],custom:[],batch:{},extra:[],seeds:[]};
-let filter="All", query="", pquery="", ref=null, writeTimer=null, lastWritten="";
+let sortBy="best", filter="All", query="", pquery="", ref=null, writeTimer=null, lastWritten="";
 
 function all(){return RECIPES.concat(state.custom)}
 function req(r){return [...new Set(r.i.filter(x=>x[2]&&!x[3]).map(x=>x[2]))]}
@@ -549,6 +554,8 @@ const CATS=[
  {f:"Mains",d:"Steak, kebabs, chicken",t:r=>["Mains","Fish","Air fryer","Sides"].includes(r.cat)},
  {f:"My recipes",d:"Ones you've added",t:r=>!!r.mine}
 ];
+$("#sortSel").onchange=e=>{sortBy=e.target.value;renderRecipes()};
+$("#catSel").onchange=e=>{filter=e.target.value;renderRecipes()};
 function browse(f){filter=f;query="";$("#q").value="";renderRecipes();show("recipes")}
 function renderHome(){
   const h=new Date().getHours();$("#greet").textContent=(h<12?"Morning":h<18?"Hi":"Evening")+", Lemis";
@@ -578,7 +585,13 @@ function renderRecipes(){
   $("#crumb").innerHTML=cat?`<button class="pill" id="clearCat">${esc(cat.f)} · ${list.length} <span aria-hidden="true">✕</span></button>`:`<span class="hint">All ${list.length} recipes</span>`;
   const cc=$("#clearCat");if(cc)cc.onclick=()=>{filter="All";renderRecipes()};
   if(!list.length){$("#recipeList").innerHTML=`<div class="empty">No recipes match. Try another word.</div>`;return}
-  list.sort(byClose);
+  const pr=r=>(PROTEIN[r.id]||[0])[0];
+  if(sortBy==="protein")list.sort((a,b)=>pr(b)-pr(a));
+  else if(sortBy==="quick")list.sort((a,b)=>a.time-b.time);
+  else if(sortBy==="az")list.sort((a,b)=>a.name.localeCompare(b.name));
+  else if(sortBy==="ready")list.sort((a,b)=>missing(a).length-missing(b).length||pr(b)-pr(a));
+  else list.sort(byClose);
+  const cs=$("#catSel");cs.innerHTML=["All",...CATS.map(c=>c.f)].map(f=>`<option ${f===filter?"selected":""}>${esc(f)}</option>`).join("");
   $("#recipeList").innerHTML=list.map(r=>card(r)).join("");
 }
 document.addEventListener("click",e=>{const o=e.target.closest("[data-open]");if(o)openRecipe(o.dataset.open)});
