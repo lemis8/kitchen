@@ -531,12 +531,12 @@ function save(){
 }
 try{const l=localStorage.getItem("kitchen");if(l)apply(JSON.parse(l))}catch(e){}
 const SEEDS=[{id:"butcher-dec-2026",items:[["Thin sliced steak for bulgogi","1kg"],["Steaks (sirloin or ribeye)","4"],["Beef mince","1kg"],["Lamb mince","500g to 1kg"],["Chicken breast","1kg"],["Chicken mince","500g"],["Chicken niblets","1 to 1.5kg"],["Diced lamb","500g"]].map(([n,q])=>({n,q,shop:"Butcher"}))}];
-const BOUGHT=[{id:"bought-2026-12-19",drop:["thin sliced steak","steaks","beef mince","lamb mince","chicken mince"],have:["steak","ribeye steak","beef mince","lamb mince","chicken mince"]},{id:"fix-chicken-2026-12-19",drop:[],have:["chicken breast"],remove:["chicken mince"]}];
+const BOUGHT=[{id:"bought-2026-12-19",drop:["thin sliced steak","steaks","beef mince","lamb mince","chicken mince"],have:["steak","ribeye steak","beef mince","lamb mince","chicken mince"]},{id:"fix-chicken-2026-12-19",drop:[],have:["chicken breast"],remove:["chicken mince"]},{id:"fix-chicken-mince-2026-12-19b",drop:[],have:["chicken mince"]}];
 SEEDS.forEach(sd=>{if(!state.seeds.includes(sd.id)){sd.items.forEach(x=>state.extra.push({id:"x"+Date.now()+Math.random().toString(36).slice(2,6),...x}));state.seeds.push(sd.id);save()}});
 BOUGHT.forEach(b=>{if(state.seeds.includes(b.id))return;state.extra=state.extra.filter(x=>!b.drop.some(d=>x.n.toLowerCase().includes(d)));b.have.forEach(k=>state.have.add(k));(b.remove||[]).forEach(k=>state.have.delete(k));state.seeds.push(b.id);save()});
 $("#saveState").textContent="Saved on this phone";
 /* auto update: if a newer version is live, reload once to get it */
-const APP_VERSION="2026-12-19-3";
+const APP_VERSION="2026-12-19-4";
 async function checkUpdate(){try{const t=await (await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"})).text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION&&sessionStorage.getItem("upd")!==m[1]){sessionStorage.setItem("upd",m[1]);location.replace(location.pathname+"?v="+encodeURIComponent(m[1]))}}catch(e){}}
 checkUpdate();document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()});
 
