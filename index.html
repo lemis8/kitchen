@@ -174,6 +174,23 @@ details.acc .pantry{padding:0 16px 16px}
 .pitem[aria-pressed="false"]{color:var(--muted)}
 .linkbtn{border:0;background:none;color:var(--herb);font-weight:700;font-size:.85rem;padding:0}
 .pbox .sub{font-size:.85rem;color:var(--muted);font-weight:700;margin-top:4px}
+/* unified look: checklist ticks, soft chips, white cards (matches the Kitchen tab) */
+.fact{background:var(--sunk);border:0;border-radius:99px;padding:6px 12px;font-size:.85rem}
+.ing li{padding:12px 16px;gap:12px;grid-template-columns:22px 1fr}
+.shop li{grid-template-columns:22px 1fr auto}
+.ing button.dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);background:none;padding:0;margin-top:1px;display:grid;place-items:center;color:var(--surface);font-size:.7rem;font-weight:700;line-height:1}
+.ing button.dot[aria-pressed="true"]{background:var(--herb);border-color:var(--herb)}
+.ing button.dot[aria-pressed="true"]::after{content:"✓"}
+.steps{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;gap:16px}
+.steps li{grid-template-columns:28px 1fr;gap:12px;align-items:start}
+.steps li::before{width:26px;height:26px;border-radius:50%;background:var(--herb-soft);color:var(--herb);font-family:var(--body);font-size:.85rem;display:grid;place-items:center;line-height:1;margin-top:1px}
+.note{border-radius:var(--r);padding:14px 16px}
+.sheet h2{font-size:1.7rem}
+.section-h h2{font-size:1.15rem}
+.tile{gap:4px;padding:16px}
+.bsel,.card{border-radius:var(--r)}
+.btn{border-radius:14px}
+.chips .chip[aria-pressed="true"]{background:var(--herb);border-color:var(--herb)}
 </style>
 
 </head>
@@ -600,7 +617,7 @@ function renderShop(){
   const items=shopItems();
   $("#shopCount").hidden=!items.length;$("#shopCount").textContent=items.length;
   $("#shopNote").textContent=items.length?items.length+" item"+(items.length===1?"":"s"):"";
-  $("#shopList").innerHTML=items.length?items.map(x=>`<li><button class="dot" aria-label="Bought ${esc(x.k)}" aria-pressed="false" data-buy="${esc(x.k)}"></button><span>${esc(x.k)}<br><span class="for">${esc(x.f.join(", "))}</span></span><span class="for">${x.g}</span></li>`).join(""):`<li class="basic"><span></span><span class="hint">${plan.length?"You already have everything for these meals.":"Your list fills in when you pick meals."}</span></li>`;
+  $("#shopList").innerHTML=items.length?items.map(x=>`<li><button class="dot" aria-label="Bought ${esc(x.k)}" aria-pressed="false" data-buy="${esc(x.k)}"></button><span>${esc(cap(x.k))}<br><span class="for">${esc(x.f.join(", "))}</span></span><span class="for">${x.g}</span></li>`).join(""):`<li class="basic"><span></span><span class="hint">${plan.length?"You already have everything for these meals.":"Your list fills in when you pick meals."}</span></li>`;
 }
 $("#shopList").onclick=e=>{const b=e.target.closest("[data-buy]");if(!b)return;state.have.add(b.dataset.buy);save();render();toast(b.dataset.buy+" moved to your kitchen")};
 $("#clearPlan").onclick=e=>{const b=e.target;if(!state.plan.length)return;if(b.dataset.sure){state.plan=[];save();render();b.textContent="Clear the week";delete b.dataset.sure}else{b.dataset.sure=1;b.textContent="Tap again to clear"}};
