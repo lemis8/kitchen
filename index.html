@@ -644,7 +644,7 @@ const BUTCHER=new Set(["chicken thighs","chicken breast","chicken niblets","chic
 const shopOf=k=>BUTCHER.has(k)?"Butcher":"Supermarket";
 function shopItems(){
   const map=new Map();
-  state.plan.forEach(id=>{const r=all().find(x=>x.id===id);if(!r)return;missing(r).forEach(k=>{if(!map.has(k))map.set(k,[]);map.get(k).push(r.name)})});
+  state.plan.forEach(id=>{const r=all().find(x=>x.id===id);if(!r)return;const A=analyse(r);[...A.need,...A.skip].forEach(k=>{if(!map.has(k))map.set(k,[]);map.get(k).push(r.name)})});
   const order=Object.keys(PANTRY);const groupOf=k=>order.find(g=>PANTRY[g].includes(k))||"Other";
   return [...map.entries()].map(([k,f])=>({k,f,g:groupOf(k)})).sort((a,b)=>order.indexOf(a.g)-order.indexOf(b.g)||a.k.localeCompare(b.k));
 }
