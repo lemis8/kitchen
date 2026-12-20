@@ -205,6 +205,18 @@ details.acc .pantry{padding:0 16px 16px}
 .wk-st.ok{background:var(--herb-soft);color:var(--herb)}
 .wk-st.need{background:var(--warn-soft,#fde7ef);color:var(--warn)}
 .wk-more{width:100%;background:none;border:0;padding:12px;font:inherit;font-weight:700;color:var(--herb)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--sunk);border-radius:14px;padding:4px;margin-top:10px}
+.seg button{border:0;background:none;border-radius:11px;padding:9px 4px;font:inherit;font-weight:600;font-size:.88rem;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0 / .08)}
+.fz{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:10px;margin-top:10px}
+.fz h4{margin:0;font-size:1.02rem}
+.fz .tag{font-size:.8rem;color:var(--herb);font-weight:700}
+.fz ol{margin:0;padding-left:20px;display:grid;gap:6px}
+.fz .lbl{font-size:.8rem;font-weight:700;color:var(--muted);margin-top:2px}
+#weekTop{display:grid;gap:4px}
+#weekTop:empty{display:none}
+#weekTop .section-h{margin-top:8px}
+.section-h+.wk,.section-h+.list,.section-h+.fz{margin-top:12px}
 </style>
 
 </head>
@@ -226,7 +238,7 @@ details.acc .pantry{padding:0 16px 16px}
   <section class="view" id="view-recipes" hidden>
     <input class="search" id="q" type="search" placeholder="Search recipes or ingredients" autocomplete="off">
     <div class="two" style="margin-top:10px"><label class="ctl"><span>Sort</span><select id="sortSel"><option value="best">Best match</option><option value="protein">Most protein</option><option value="quick">Quickest</option><option value="az">A to Z</option><option value="ready">Ready to cook first</option></select></label><label class="ctl"><span>Show</span><select id="catSel"></select></label></div>
-    <div id="weekRecipes"></div>
+    <div class="seg" id="recSeg"><button data-rv="all" aria-pressed="true">All</button><button data-rv="week" aria-pressed="false">This week</button><button data-rv="batch" aria-pressed="false">Batch cook</button></div>
     <div class="crumb" id="crumb"></div>
     <div class="list" id="recipeList"></div>
     <button class="btn ghost" id="openAdd">Add a recipe</button>
@@ -242,8 +254,7 @@ details.acc .pantry{padding:0 16px 16px}
   </section>
 
   <section class="view" id="view-shop" hidden>
-    <div class="section-h"><h2>This week's meals</h2><span id="planCount"></span></div>
-    <div id="planList" class="list"></div>
+    <div hidden><span id="planCount"></span><div id="planList"></div></div>
     <div class="section-h"><h2>Shopping list</h2><span id="shopNote"></span></div>
     <p class="hint">Split by where you buy it. Tick items as you buy them and they move into your kitchen.</p>
     <div id="shopList" class="kgroups"></div>
@@ -517,7 +528,7 @@ const $=s=>document.querySelector(s);
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ALLKEYS=new Set(Object.values(PANTRY).flat());
 let state={have:new Set([...PANTRY.Spices,"rice","flour","sugar","soy sauce","garlic","onion"]),plan:[],got:[],custom:[],batch:{},extra:[],seeds:[]};
-let sortBy="best", filter="All", query="", pquery="", ref=null, writeTimer=null, lastWritten="";
+let recView="all", sortBy="best", filter="All", query="", pquery="", ref=null, writeTimer=null, lastWritten="";
 
 function all(){return RECIPES.concat(state.custom)}
 function req(r){return [...new Set(r.i.filter(x=>x[2]&&!x[3]).map(x=>x[2]))]}
@@ -547,7 +558,7 @@ SEEDS.forEach(sd=>{if(!state.seeds.includes(sd.id)){sd.items.forEach(x=>state.ex
 BOUGHT.forEach(b=>{if(state.seeds.includes(b.id))return;state.extra=state.extra.filter(x=>!b.drop.some(d=>x.n.toLowerCase().includes(d)));b.have.forEach(k=>state.have.add(k));(b.remove||[]).forEach(k=>state.have.delete(k));state.seeds.push(b.id);save()});
 $("#saveState").textContent="Saved on this phone";
 /* auto update: if a newer version is live, reload once to get it */
-const APP_VERSION="2026-12-20-1";
+const APP_VERSION="2026-12-20-2";
 async function checkUpdate(){try{const t=await (await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"})).text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION&&sessionStorage.getItem("upd")!==m[1]){sessionStorage.setItem("upd",m[1]);location.replace(location.pathname+"?v="+encodeURIComponent(m[1]))}}catch(e){}}
 checkUpdate();document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()});
 
@@ -569,6 +580,7 @@ const CATS=[
  {f:"Mains",d:"Steak, kebabs, chicken",t:r=>["Mains","Fish","Air fryer","Sides"].includes(r.cat)},
  {f:"My recipes",d:"Ones you've added",t:r=>!!r.mine}
 ];
+$("#recSeg").onclick=e=>{const b=e.target.closest("[data-rv]");if(!b)return;recView=b.dataset.rv;renderRecipes()};
 $("#sortSel").onchange=e=>{sortBy=e.target.value;renderRecipes()};
 $("#catSel").onchange=e=>{filter=e.target.value;renderRecipes()};
 function browse(f){filter=f;query="";$("#q").value="";renderRecipes();show("recipes")}
@@ -604,11 +616,11 @@ function protTag(r){const p=PROTEIN[r.id];return p?`<span>${p[0]}g protein</span
 function card(r,extra){return `<button class="card" data-open="${r.id}"><h3>${esc(r.name)}</h3>${extra??statusPill(r)}<span class="meta"><span>${fmtTime(r.time)}</span><span>Serves ${r.serves}</span>${protTag(r)}</span></button>`}
 function renderRecipes(){
   const cat=CATS.find(c=>c.f===filter);
-  $("#weekRecipes").innerHTML=(!query&&!cat)?weekSection()+`<div class="section-h" style="margin-top:14px"><h2>All recipes</h2></div>`:"";
-  let list=all().filter(r=>!cat||cat.t(r)).filter(r=>!query||r.name.toLowerCase().includes(query)||r.i.some(x=>x[1].toLowerCase().includes(query)));
-  $("#crumb").innerHTML=cat?`<button class="pill" id="clearCat">${esc(cat.f)} · ${list.length} <span aria-hidden="true">✕</span></button>`:`<span class="hint">All ${list.length} recipes</span>`;
+  $("#recSeg").querySelectorAll("[data-rv]").forEach(b=>{const n=b.dataset.rv==="week"?state.plan.length:b.dataset.rv==="batch"?Object.keys(state.batch).length:0;b.setAttribute("aria-pressed",b.dataset.rv===recView);b.textContent=(b.dataset.rv==="all"?"All":b.dataset.rv==="week"?"This week":"Batch cook")+(n?` (${n})`:"")});
+  let list=all().filter(r=>recView==="week"?state.plan.includes(r.id):recView==="batch"?!!state.batch[r.id]:true).filter(r=>!cat||cat.t(r)).filter(r=>!query||r.name.toLowerCase().includes(query)||r.i.some(x=>x[1].toLowerCase().includes(query)));
+  $("#crumb").innerHTML=recView!=="all"&&!cat?`<span class="hint">${list.length} recipe${list.length===1?"":"s"} ${recView==="week"?"this week":"to batch cook"}</span>`:cat?`<button class="pill" id="clearCat">${esc(cat.f)} · ${list.length} <span aria-hidden="true">✕</span></button>`:`<span class="hint">All ${list.length} recipes</span>`;
   const cc=$("#clearCat");if(cc)cc.onclick=()=>{filter="All";renderRecipes()};
-  if(!list.length){$("#recipeList").innerHTML=`<div class="empty">No recipes match. Try another word.</div>`;return}
+  if(!list.length){$("#recipeList").innerHTML=`<div class="empty">${recView==="week"?"Nothing picked for this week yet. Open a recipe and tap \"Add to this week's shop\".":recView==="batch"?"Nothing picked for batch cooking yet. Go to the Batch tab and tap \"Pick recipes\".":"No recipes match. Try another word."}</div>`;return}
   const pr=r=>(PROTEIN[r.id]||[0])[0];
   if(sortBy==="protein")list.sort((a,b)=>pr(b)-pr(a));
   else if(sortBy==="quick")list.sort((a,b)=>a.time-b.time);
@@ -672,7 +684,7 @@ function renderCook(){
   const rs=all().map(r=>({r,m:missing(r)}));
   rs.sort((p,q)=>byClose(p.r,q.r));const ready=rs.filter(x=>!x.m.length), near=rs.filter(x=>x.m.length&&x.m.length<=2);
   $("#cookResults").innerHTML=`
-    <div class="group" style="margin-top:8px"><div class="section-h"><h2>Ready to cook</h2><span>${ready.length}</span></div>
+    <div class="group" style="margin-top:24px"><div class="section-h"><h2>Ready to cook</h2><span>${ready.length}</span></div>
     <div class="list">${ready.length?ready.map(x=>card(x.r)).join(""):`<div class="empty">Nothing yet. Tick what you have above and matches appear here.</div>`}</div></div>
     ${near.length?`<div class="group" style="margin-top:16px"><div class="section-h"><h2>Nearly there</h2><span>missing 1 or 2</span></div><div class="list">${near.map(x=>card(x.r,`<span class="status st-near">Need ${x.m.map(esc).join(", ")}</span>`)).join("")}</div></div>`:""}`;
 }
@@ -754,6 +766,23 @@ function sumQty(parts){ // ["750g","800g"] -> "1550g"; ["4 cloves","2 tbsp","3 c
   const out=[...by.entries()].map(([u,n])=>{const word=/^(clove|cup|tin|sachet|sprig|handful)$/.test(u)&&n>1?u+"s":u;return fmtNum(n)+(word&&!/^(g|kg|ml|l)$/.test(word)?" ":"")+word});
   return out.join(" + ")+(extra?" + extra":"");
 }
+const FZTYPE={"thai-meatball-curry": "curry", "simple-chicken-curry": "curry", "pakistani-chicken-curry": "curry", "butter-chicken": "curry", "lamb-curry": "curry", "bhindi-gosht": "curry", "coconut-milk-chicken": "curry", "katsu-curry": "katsu", "mini-fillet-katsu": "katsu", "coconut-lime-salmon": "curry", "meat-pilau": "rice", "chicken-and-rice": "rice", "boneless-chicken-rice": "rice", "million-dollar-spaghetti": "rice", "bulgogi": "kit", "adana": "mince", "air-fryer-chicken-fillets": "kit", "juicy-chicken-bites": "kit", "air-fryer-paprika-thighs": "kit", "chicken-tikka-bites": "kit", "gochujang-chicken": "kit", "chicken-shawarma": "kit", "nandos-chicken": "kit", "smooth-chicken-nuggets": "pieces", "chicken-steak-burger": "pieces", "homemade-burger-patties": "pieces", "protein-naan": "bread", "kodiak-pancakes": "bread", "buttermilk-pancakes": "bread", "kodiak-pancake-bowl": "ramekin", "sticky-date-pancake-bowl": "ramekin"};
+function freezePlan(r,p){
+  const t=FZTYPE[r.id];if(!t)return null;const c=Math.ceil(p/2),odd=p%2;
+  const lbl=`Label each one with "${r.name}", the number of portions and today's date.`;
+  const curry=[`Let it cool with the lid off for up to 1 hour.`,`Split into ${c} container${c===1?"":"s"}, 2 portions in each${odd?" (the last one has 1)":""}. Share the meat and sauce out evenly.`,`Leave about 1cm of space at the top, as it expands when frozen.`,lbl,`Freeze. Keeps for up to 3 months.`];
+  const P={
+   curry:{pack:curry,eat:[`Move a container to the fridge the night before.`,`Reheat in a pan or the microwave, stirring, until piping hot all the way through.`,`Make rice fresh in the rice cooker while it heats.`,`Eat 1 portion, keep the other in the fridge and eat it the next day.`]},
+   rice:{pack:[`Cool quickly: spread it out and get it in the freezer within 1 hour.`,`Split into ${c} container${c===1?"":"s"}, 2 portions in each${odd?" (the last one has 1)":""}.`,lbl,`Freeze. Keeps for up to 1 month.`],eat:[`Move a container to the fridge the night before.`,`Reheat until piping hot all the way through, with a splash of water.`,`Only reheat it once.`]},
+   kit:{pack:[`Split into ${p} freezer bag${p===1?"":"s"}, 1 portion in each, with the marinade shared out evenly.`,`Squeeze out the air and press each bag flat.`,lbl,`Freeze flat. Once solid, stand them up like files to save space. Keeps for up to 3 months.`],eat:[`Move 1 bag to the fridge the night before.`,`Cook as the recipe says.`,`Make rice or sides fresh while it cooks.`]},
+   mince:{pack:[`Put the seasoned mince into ${Math.max(1,Math.round(p/2))} freezer bag${Math.round(p/2)>1?"s":""}, 2 portions in each.`,`Press each bag flat, about 1.5cm thick, and squeeze out the air.`,lbl,`Freeze flat. Keeps for up to 3 months.`],eat:[`Move 1 bag to the fridge the night before.`,`Press it onto a lined tray, score it into kebabs with a spatula and cook as the recipe says.`,`Make the fresh sides while it cooks.`]},
+   pieces:{pack:[`Lay the pieces in a single layer on a plate or board lined with baking paper, or flat in a freezer bag, not touching.`,`Freeze for 2 hours until solid.`,`Move them into a bag with baking paper between them, squeeze out the air.`,lbl,`Keeps for up to 3 months.`],eat:[`Cook straight from frozen, as the recipe's notes say (usually a few minutes longer).`,`Check there's no pink inside before eating.`]},
+   katsu:{pack:[`Coated chicken: lay flat in a freezer bag in one layer, 2 pieces per bag. Freeze raw.`,`Sauce: cool, then split into containers, 2 portions in each. Leave 1cm at the top.`,lbl,`Keeps for up to 3 months.`],eat:[`Move a container of sauce to the fridge the night before.`,`Air fry the chicken from frozen at 200°C for 14 to 16 minutes, flipping halfway.`,`Reheat the sauce until piping hot and make rice fresh.`]},
+   bread:{pack:[`Let them cool completely.`,`Stack with a square of baking paper between each one.`,`Put them in a freezer bag and squeeze out the air.`,lbl,`Keeps for up to 2 months.`],eat:[`Reheat from frozen in the toaster or a dry pan.`]},
+   ramekin:{pack:[`Bake in the ramekins, let them cool completely.`,`Put the lids on. Don't add any sauce, soak or toppings.`,lbl,`Freeze for up to 1 month, or keep in the fridge for up to 3 days.`],eat:[`Move one to the fridge the night before (skip this if it's from the fridge).`,`Microwave for 30 to 60 seconds.`,`Add the sauce or soak and toppings, then eat.`]}
+  };
+  return P[t];
+}
 function batchSelection(){return Object.entries(state.batch).map(([id,p])=>{const r=all().find(x=>x.id===id);return r?{r,portions:+p||r.serves,m:(+p||r.serves)/r.serves}:null}).filter(Boolean)}
 function batchItems(){
   const map=new Map();
@@ -788,7 +817,11 @@ function renderBatch(){
     <ul class="ing shop bl">${buy.length?groups(buy):`<li class="basic"><span></span><span class="hint">You have everything, check the amounts below.</span></li>`}</ul>
     ${check.length?`<h3 style="margin-top:4px">Already in your kitchen, check you have enough</h3><ul class="ing shop bl">${groups(check)}</ul>`:""}
     <div class="row"><button class="btn" id="copyBatch">Copy list</button></div></div>
-    <div class="group" style="margin-top:8px"><div class="section-h"><h2>Cook order</h2><span>${fmtTime(T)} on the day</span></div>
+    <div class="group" style="margin-top:24px"><div class="section-h"><h2>Containers and freezing</h2><span>${port} portions</span></div>
+    <p class="hint">What to do with each dish once it's cooked or prepped, and how to eat it later.</p>
+    ${sel.map(({r,portions})=>{const f=freezePlan(r,portions);const pr=PROTEIN[r.id];return `<div class="fz"><div><h4>${esc(r.name)}</h4><span class="tag">${portions} portion${portions===1?"":"s"}${pr?" · about "+pr[0]+"g protein each":""}</span></div>${f?`<div class="lbl">PACK AND FREEZE</div><ol>${f.pack.map(x=>`<li>${esc(x)}</li>`).join("")}</ol><div class="lbl">TO EAT</div><ol>${f.eat.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`:`<p class="hint" style="margin:0">This one doesn't freeze well. Keep it in the fridge and eat within 2 days.</p>`}</div>`}).join("")}
+    </div>
+    <div class="group" style="margin-top:24px"><div class="section-h"><h2>Cook order</h2><span>${fmtTime(T)} on the day</span></div>
     <p class="hint">Longest recipe starts first and the rest join in so everything finishes together. Times are from when you start.</p>
     ${ahead.length?`<ul class="tl"><li><span class="t">Night before</span><div>${ahead.map(s=>`<h4>${esc(s.r.name)}${s.kit?` <span class="for" style="font-weight:400;color:var(--herb)">· freezer kit, ${s.portions} portions</span>`:""}</h4><ol>${s.ahead.map(x=>`<li>${esc(x)}</li>`).join("")}${s.kit?`<li>${esc(s.r.n)}</li>`:""}</ol>`).join("")}</div></li></ul>`:""}
     ${plan.length?`<ul class="tl">${plan.map(s=>`<li><span class="t">${clock(s.start)}</span><div><h4>Start ${esc(s.r.name)} <span class="for" style="font-weight:400;color:var(--muted)">· ${fmtTime(s.r.time)} · ${s.portions} portions</span></h4>${s.r.kit?`<div class="kit">${esc(s.r.kit)}</div>`:""}<ol>${s.day.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>${s.r.n?`<div class="kit">${esc(s.r.n)}</div>`:""}</div></li>`).join("")}
