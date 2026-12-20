@@ -216,7 +216,7 @@ details.acc .pantry{padding:0 16px 16px}
 #weekTop{display:grid;gap:4px}
 #weekTop:empty{display:none}
 #weekTop .section-h{margin-top:8px}
-.section-h+.wk,.section-h+.list,.section-h+.fz{margin-top:12px}
+.section-h+.wk,.section-h+.list,.section-h+.fz,.section-h+.ing,.section-h+.tl,.section-h+.kgroups,.section-h+.search{margin-top:12px}
 </style>
 
 </head>
@@ -227,7 +227,7 @@ details.acc .pantry{padding:0 16px 16px}
   </header>
 
   <section class="view" id="view-home">
-    <div class="hello"><h2 id="greet">Hi Lemis</h2><p class="hint">What are we eating?</p></div>
+    <div class="hello"><h2 id="greet">Hi Lemis</h2></div>
     <div id="weekTop"></div>
     <div class="hero" id="hero"></div>
     <div class="section-h"><h2>Browse</h2></div>
@@ -246,7 +246,6 @@ details.acc .pantry{padding:0 16px 16px}
 
   <section class="view" id="view-cook" hidden>
     <div class="section-h"><h2>My kitchen</h2><span id="haveCount"></span></div>
-    <p class="hint">Pick a section, then tap what you have. Salt, pepper, oil and water are always assumed.</p>
     <input class="search" id="pq" type="search" placeholder="Find an ingredient" autocomplete="off">
     <div id="pantry" class="kgroups"></div>
     <div id="cookResults"></div>
@@ -256,7 +255,6 @@ details.acc .pantry{padding:0 16px 16px}
   <section class="view" id="view-shop" hidden>
     <div hidden><span id="planCount"></span><div id="planList"></div></div>
     <div class="section-h"><h2>Shopping list</h2><span id="shopNote"></span></div>
-    <p class="hint">Split by where you buy it. Tick items as you buy them and they move into your kitchen.</p>
     <div id="shopList" class="kgroups"></div>
     <form class="pbox" id="extraForm" autocomplete="off">
       <div class="pbox-h"><h3>Add something else</h3><span>for stocking up</span></div>
@@ -270,7 +268,6 @@ details.acc .pantry{padding:0 16px 16px}
 
   <section class="view" id="view-batch" hidden>
     <div class="section-h"><h2>Batch cook</h2><span id="batchCount"></span></div>
-    <p class="hint">Pick what you're cooking and how many portions. You get one shopping list with the amounts added up, and the order to cook it all in so it finishes together.</p>
     <div id="batchSel" class="list"></div>
     <div class="row"><button class="btn" id="pickBatch">Pick recipes</button><button class="btn ghost" id="clearBatch">Clear</button></div>
     <div id="batchOut"></div>
@@ -559,7 +556,7 @@ BOUGHT.forEach(b=>{if(state.seeds.includes(b.id))return;state.extra=state.extra.
 {const n=state.plan.length;state.plan=state.plan.filter(x=>!state.batch[x]);if(state.plan.length!==n)save()}
 $("#saveState").textContent="Saved on this phone";
 /* auto update: if a newer version is live, reload once to get it */
-const APP_VERSION="2026-12-20-3";
+const APP_VERSION="2026-12-20-4";
 async function checkUpdate(){try{const t=await (await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"})).text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION&&sessionStorage.getItem("upd")!==m[1]){sessionStorage.setItem("upd",m[1]);location.replace(location.pathname+"?v="+encodeURIComponent(m[1]))}}catch(e){}}
 checkUpdate();document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()});
 
@@ -619,7 +616,7 @@ function renderRecipes(){
   const cat=CATS.find(c=>c.f===filter);
   $("#recSeg").querySelectorAll("[data-rv]").forEach(b=>{const n=b.dataset.rv==="week"?state.plan.length:b.dataset.rv==="batch"?Object.keys(state.batch).length:0;b.setAttribute("aria-pressed",b.dataset.rv===recView);b.textContent=(b.dataset.rv==="all"?"All":b.dataset.rv==="week"?"This week":"Batch cook")+(n?` (${n})`:"")});
   let list=all().filter(r=>recView==="week"?state.plan.includes(r.id):recView==="batch"?!!state.batch[r.id]:true).filter(r=>!cat||cat.t(r)).filter(r=>!query||r.name.toLowerCase().includes(query)||r.i.some(x=>x[1].toLowerCase().includes(query)));
-  $("#crumb").innerHTML=recView!=="all"&&!cat?`<span class="hint">${list.length} recipe${list.length===1?"":"s"} ${recView==="week"?"this week":"to batch cook"}</span>`:cat?`<button class="pill" id="clearCat">${esc(cat.f)} · ${list.length} <span aria-hidden="true">✕</span></button>`:`<span class="hint">All ${list.length} recipes</span>`;
+  $("#crumb").innerHTML="";
   const cc=$("#clearCat");if(cc)cc.onclick=()=>{filter="All";renderRecipes()};
   if(!list.length){$("#recipeList").innerHTML=`<div class="empty">${recView==="week"?"Nothing picked for this week yet. Open a recipe and tap \"Cook this week\".":recView==="batch"?"Nothing picked for batch cooking yet. Open a recipe and tap \"Add to batch cook\".":"No recipes match. Try another word."}</div>`;return}
   const pr=r=>(PROTEIN[r.id]||[0])[0];
@@ -816,16 +813,13 @@ function renderBatch(){
   const groups=list=>{let g="";return list.map(x=>{const h=x.g!==g?`<li class="basic"><span></span><span class="for" style="font-weight:700">${esc(x.g)}</span></li>`:"";g=x.g;return h+batchLine(x)}).join("")};
   $("#batchOut").innerHTML=`
     <div class="group"><div class="section-h"><h2>Shopping list</h2><span>${buy.length} to buy</span></div>
-    <p class="hint">Amounts are added up across everything you picked. Salt, pepper, oil and water aren't listed.</p>
     <ul class="ing shop bl">${buy.length?groups(buy):`<li class="basic"><span></span><span class="hint">You have everything, check the amounts below.</span></li>`}</ul>
     ${check.length?`<h3 style="margin-top:4px">Already in your kitchen, check you have enough</h3><ul class="ing shop bl">${groups(check)}</ul>`:""}
     <div class="row"><button class="btn" id="copyBatch">Copy list</button></div></div>
     <div class="group" style="margin-top:24px"><div class="section-h"><h2>Containers and freezing</h2><span>${port} portions</span></div>
-    <p class="hint">What to do with each dish once it's cooked or prepped, and how to eat it later.</p>
     ${sel.map(({r,portions})=>{const f=freezePlan(r,portions);const pr=PROTEIN[r.id];return `<div class="fz"><div><h4>${esc(r.name)}</h4><span class="tag">${portions} portion${portions===1?"":"s"}${pr?" · about "+pr[0]+"g protein each":""}</span></div>${f?`<div class="lbl">PACK AND FREEZE</div><ol>${f.pack.map(x=>`<li>${esc(x)}</li>`).join("")}</ol><div class="lbl">TO EAT</div><ol>${f.eat.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`:`<p class="hint" style="margin:0">This one doesn't freeze well. Keep it in the fridge and eat within 2 days.</p>`}</div>`}).join("")}
     </div>
     <div class="group" style="margin-top:24px"><div class="section-h"><h2>Cook order</h2><span>${fmtTime(T)} on the day</span></div>
-    <p class="hint">Longest recipe starts first and the rest join in so everything finishes together. Times are from when you start.</p>
     ${ahead.length?`<ul class="tl"><li><span class="t">Night before</span><div>${ahead.map(s=>`<h4>${esc(s.r.name)}${s.kit?` <span class="for" style="font-weight:400;color:var(--herb)">· freezer kit, ${s.portions} portions</span>`:""}</h4><ol>${s.ahead.map(x=>`<li>${esc(x)}</li>`).join("")}${s.kit?`<li>${esc(s.r.n)}</li>`:""}</ol>`).join("")}</div></li></ul>`:""}
     ${plan.length?`<ul class="tl">${plan.map(s=>`<li><span class="t">${clock(s.start)}</span><div><h4>Start ${esc(s.r.name)} <span class="for" style="font-weight:400;color:var(--muted)">· ${fmtTime(s.r.time)} · ${s.portions} portions</span></h4>${s.r.kit?`<div class="kit">${esc(s.r.kit)}</div>`:""}<ol>${s.day.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>${s.r.n?`<div class="kit">${esc(s.r.n)}</div>`:""}</div></li>`).join("")}
     <li><span class="t">${clock(T)}</span><div><h4>Everything's done</h4><ol><li>Leave it all to cool with the lids off, about an hour.</li><li>Portion into ${cport} containers. Don't fill glass to the brim.</li><li>Masking tape label with the dish and date. Fridge for an hour, then freezer.</li></ol></div></li></ul>`:""}
@@ -844,7 +838,7 @@ const FREEZES=r=>r.tags.includes("freezer")||r.tags.includes("batch cook");
 $("#pickBatch").onclick=()=>{
   const draw=()=>{const list=all().slice().sort((a,b)=>(FREEZES(b)-FREEZES(a))||a.name.localeCompare(b.name));
     $("#pickList").innerHTML=list.map(r=>`<button class="card" aria-pressed="${!!state.batch[r.id]}" data-bpick="${r.id}"><h3>${esc(r.name)}</h3><span class="tick">✓</span><span class="meta"><span>${fmtTime(r.time)}</span><span>Serves ${r.serves}</span>${FREEZES(r)?`<span style="color:var(--herb)">Freezes well</span>`:""}</span></button>`).join("")};
-  $("#sheetBody").innerHTML=`<button class="back" id="closeSheet">‹ Back</button><h2>Pick recipes</h2><p class="hint">Tap to add or remove. Portions are set on the next screen.</p><div class="list pick" id="pickList"></div><button class="btn" id="pickDone">Done</button>`;
+  $("#sheetBody").innerHTML=`<button class="back" id="closeSheet">‹ Back</button><h2>Pick recipes</h2><div class="list pick" id="pickList"></div><button class="btn" id="pickDone">Done</button>`;
   draw();$("#sheet").hidden=false;$("#sheet").scrollTop=0;document.body.style.overflow="hidden";
   $("#closeSheet").onclick=$("#pickDone").onclick=()=>{closeSheet();render()};
   $("#pickList").onclick=e=>{const b=e.target.closest("[data-bpick]");if(!b)return;const r=all().find(x=>x.id===b.dataset.bpick);if(state.batch[r.id])delete state.batch[r.id];else{state.batch[r.id]=r.serves;state.plan=state.plan.filter(x=>x!==r.id)}save();draw()};
