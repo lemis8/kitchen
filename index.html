@@ -556,9 +556,10 @@ const SEEDS=[{id:"butcher-dec-2026",items:[["Thin sliced steak for bulgogi","1kg
 const BOUGHT=[{id:"bought-2026-12-19",drop:["thin sliced steak","steaks","beef mince","lamb mince","chicken mince"],have:["steak","ribeye steak","beef mince","lamb mince","chicken mince"]},{id:"fix-chicken-2026-12-19",drop:[],have:["chicken breast"],remove:["chicken mince"]},{id:"fix-chicken-mince-2026-12-19b",drop:[],have:["chicken mince"]}];
 SEEDS.forEach(sd=>{if(!state.seeds.includes(sd.id)){sd.items.forEach(x=>state.extra.push({id:"x"+Date.now()+Math.random().toString(36).slice(2,6),...x}));state.seeds.push(sd.id);save()}});
 BOUGHT.forEach(b=>{if(state.seeds.includes(b.id))return;state.extra=state.extra.filter(x=>!b.drop.some(d=>x.n.toLowerCase().includes(d)));b.have.forEach(k=>state.have.add(k));(b.remove||[]).forEach(k=>state.have.delete(k));state.seeds.push(b.id);save()});
+{const n=state.plan.length;state.plan=state.plan.filter(x=>!state.batch[x]);if(state.plan.length!==n)save()}
 $("#saveState").textContent="Saved on this phone";
 /* auto update: if a newer version is live, reload once to get it */
-const APP_VERSION="2026-12-20-2";
+const APP_VERSION="2026-12-20-3";
 async function checkUpdate(){try{const t=await (await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"})).text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION&&sessionStorage.getItem("upd")!==m[1]){sessionStorage.setItem("upd",m[1]);location.replace(location.pathname+"?v="+encodeURIComponent(m[1]))}}catch(e){}}
 checkUpdate();document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()});
 
@@ -620,7 +621,7 @@ function renderRecipes(){
   let list=all().filter(r=>recView==="week"?state.plan.includes(r.id):recView==="batch"?!!state.batch[r.id]:true).filter(r=>!cat||cat.t(r)).filter(r=>!query||r.name.toLowerCase().includes(query)||r.i.some(x=>x[1].toLowerCase().includes(query)));
   $("#crumb").innerHTML=recView!=="all"&&!cat?`<span class="hint">${list.length} recipe${list.length===1?"":"s"} ${recView==="week"?"this week":"to batch cook"}</span>`:cat?`<button class="pill" id="clearCat">${esc(cat.f)} · ${list.length} <span aria-hidden="true">✕</span></button>`:`<span class="hint">All ${list.length} recipes</span>`;
   const cc=$("#clearCat");if(cc)cc.onclick=()=>{filter="All";renderRecipes()};
-  if(!list.length){$("#recipeList").innerHTML=`<div class="empty">${recView==="week"?"Nothing picked for this week yet. Open a recipe and tap \"Add to this week's shop\".":recView==="batch"?"Nothing picked for batch cooking yet. Go to the Batch tab and tap \"Pick recipes\".":"No recipes match. Try another word."}</div>`;return}
+  if(!list.length){$("#recipeList").innerHTML=`<div class="empty">${recView==="week"?"Nothing picked for this week yet. Open a recipe and tap \"Cook this week\".":recView==="batch"?"Nothing picked for batch cooking yet. Open a recipe and tap \"Add to batch cook\".":"No recipes match. Try another word."}</div>`;return}
   const pr=r=>(PROTEIN[r.id]||[0])[0];
   if(sortBy==="protein")list.sort((a,b)=>pr(b)-pr(a));
   else if(sortBy==="quick")list.sort((a,b)=>a.time-b.time);
@@ -635,12 +636,12 @@ document.addEventListener("click",e=>{const o=e.target.closest("[data-open]");if
 /* ---------- recipe sheet ---------- */
 function openRecipe(id){
   const r=all().find(x=>x.id===id);if(!r)return;
-  const inPlan=state.plan.includes(id);const gas=gasNote(r);const A=analyse(r);
+  const inPlan=state.plan.includes(id);const inBatch=!!state.batch[id];const gas=gasNote(r);const A=analyse(r);
   $("#sheetBody").innerHTML=`
     <button class="back" id="closeSheet">‹ Back</button>
     <h2>${esc(r.name)}</h2>
     <div class="facts"><span class="fact"><b>${fmtTime(r.time)}</b></span><span class="fact">Serves <b>${r.serves}</b></span>${gas?`<span class="fact">Oven <b>${esc(gas)}</b></span>`:""}${r.kit?`<span class="fact">${esc(r.kit)}</span>`:""}${r.src?`<span class="fact">From ${esc(r.src)}</span>`:""}</div>${PROTEIN[r.id]?`<div class="pbox" style="gap:6px"><div class="pbox-h"><h3>About ${PROTEIN[r.id][0]}g protein</h3><span>per portion</span></div><div style="font-size:.95rem">Portion: ${esc(PROTEIN[r.id][1])}</div>${PROTEIN[r.id][2]?`<div style="font-size:.9rem;color:var(--muted)">${esc(PROTEIN[r.id][2])}</div>`:""}</div>`:""}
-    <div class="row"><button class="btn" id="planBtn">${inPlan?"Remove from this week":"Add to this week's shop"}</button>${r.mine?`<button class="btn ghost" id="delBtn">Delete recipe</button>`:""}</div>
+    <div class="row"><button class="btn${inBatch?" ghost":""}" id="planBtn">${inPlan?"Remove from this week":"Cook this week"}</button><button class="btn${inBatch?"":" ghost"}" id="batchBtn">${inBatch?"Remove from batch cook":"Add to batch cook"}</button>${r.mine?`<button class="btn ghost" id="delBtn">Delete recipe</button>`:""}</div>
     <div class="section-h"><h2 style="font-size:1.15rem">Ingredients</h2><span>${A.need.length?A.need.length+" to get":"Good to go"}</span></div>
     <ul class="ing">${r.i.map(x=>{const k=x[2];const basic=!k;const hint=!k||state.have.has(k)?"":A.swap[k]?` <span class="opt" style="color:var(--herb)">use ${esc(A.swap[k])}</span>`:(x[3]||FLEX.has(k))?' <span class="opt">can skip</span>':' <span class="opt" style="color:var(--warn)">need</span>';return `<li class="${basic?"basic":""}"><button class="dot" aria-label="I have ${esc(x[1])}" aria-pressed="${k&&state.have.has(k)}" data-k="${esc(k)}"></button><span><span class="q">${esc(x[0])}</span> ${esc(x[1])}${x[3]&&state.have.has(k)?' <span class="opt">optional</span>':""}${hint}</span></li>`}).join("")}</ul>
     <h2 style="font-size:1.15rem">Method</h2>
@@ -649,6 +650,7 @@ function openRecipe(id){
   $("#sheet").hidden=false;$("#sheet").scrollTop=0;document.body.style.overflow="hidden";
   $("#closeSheet").onclick=closeSheet;
   $("#planBtn").onclick=()=>{togglePlan(id);openRecipe(id)};
+  $("#batchBtn").onclick=()=>{toggleBatch(id);openRecipe(id)};
   $("#sheetBody .ing").onclick=e=>{const b=e.target.closest(".dot");if(!b||!b.dataset.k)return;toggleHave(b.dataset.k);openRecipe(id)};
   const d=$("#delBtn");if(d)d.onclick=()=>{if(d.dataset.sure){state.custom=state.custom.filter(x=>x.id!==id);state.plan=state.plan.filter(x=>x!==id);save();closeSheet();render();toast("Recipe deleted")}else{d.dataset.sure=1;d.textContent="Tap again to delete"}};
 }
@@ -690,7 +692,8 @@ function renderCook(){
 }
 
 /* ---------- shopping ---------- */
-function togglePlan(id){state.plan.includes(id)?state.plan=state.plan.filter(x=>x!==id):state.plan.push(id);save();render();toast(state.plan.includes(id)?"Added to this week":"Removed from this week")}
+function togglePlan(id){const was=state.plan.includes(id);if(was)state.plan=state.plan.filter(x=>x!==id);else{state.plan.push(id);delete state.batch[id]}save();render();toast(was?"Removed from this week":"Added to this week")}
+function toggleBatch(id){const r=all().find(x=>x.id===id);if(!r)return;const was=!!state.batch[id];if(was)delete state.batch[id];else{state.batch[id]=r.serves;state.plan=state.plan.filter(x=>x!==id)}save();render();toast(was?"Removed from batch cook":"Added to batch cook")}
 const BUTCHER=new Set(["chicken thighs","chicken breast","chicken niblets","chicken wings","chicken mince","chicken legs","beef mince","lamb mince","lamb","steak","ribeye steak","beef sausage"]);
 const shopOf=k=>BUTCHER.has(k)?"Butcher":"Supermarket";
 function shopItems(){
@@ -702,7 +705,7 @@ function shopItems(){
 function renderShop(){
   const plan=state.plan.map(id=>all().find(x=>x.id===id)).filter(Boolean);
   $("#planCount").textContent=plan.length?plan.length+" planned":"";
-  $("#planList").innerHTML=plan.length?plan.map(r=>card(r)).join(""):`<div class="empty">No meals picked yet. Open any recipe and tap "Add to this week's shop".</div>`;
+  $("#planList").innerHTML=plan.length?plan.map(r=>card(r)).join(""):`<div class="empty">No meals picked yet.</div>`;
   const items=shopItems();
   $("#shopCount").hidden=!items.length;$("#shopCount").textContent=items.length;
   $("#shopNote").textContent=items.length?items.length+" item"+(items.length===1?"":"s"):"";
@@ -844,7 +847,7 @@ $("#pickBatch").onclick=()=>{
   $("#sheetBody").innerHTML=`<button class="back" id="closeSheet">‹ Back</button><h2>Pick recipes</h2><p class="hint">Tap to add or remove. Portions are set on the next screen.</p><div class="list pick" id="pickList"></div><button class="btn" id="pickDone">Done</button>`;
   draw();$("#sheet").hidden=false;$("#sheet").scrollTop=0;document.body.style.overflow="hidden";
   $("#closeSheet").onclick=$("#pickDone").onclick=()=>{closeSheet();render()};
-  $("#pickList").onclick=e=>{const b=e.target.closest("[data-bpick]");if(!b)return;const r=all().find(x=>x.id===b.dataset.bpick);if(state.batch[r.id])delete state.batch[r.id];else state.batch[r.id]=r.serves;save();draw()};
+  $("#pickList").onclick=e=>{const b=e.target.closest("[data-bpick]");if(!b)return;const r=all().find(x=>x.id===b.dataset.bpick);if(state.batch[r.id])delete state.batch[r.id];else{state.batch[r.id]=r.serves;state.plan=state.plan.filter(x=>x!==r.id)}save();draw()};
 };
 
 let tt;function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,1800)}
