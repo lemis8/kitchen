@@ -196,6 +196,15 @@ details.acc .pantry{padding:0 16px 16px}
 .ctl span{font-size:.75rem;color:var(--muted);font-weight:600}
 .ctl select{appearance:none;-webkit-appearance:none;border:0;background:none;font:inherit;font-weight:600;color:var(--ink);padding:0;width:100%}
 .card .meta .cat{color:var(--herb);font-weight:600}
+.wk{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.wk-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 16px;color:var(--ink);font:inherit}
+.wk-row:last-child{border-bottom:0}
+.wk-name{display:grid;gap:2px;font-weight:600;font-size:.98rem;min-width:0}
+.wk-meta{font-weight:400;font-size:.8rem;color:var(--muted)}
+.wk-st{flex:none;font-size:.75rem;font-weight:700;padding:4px 10px;border-radius:99px}
+.wk-st.ok{background:var(--herb-soft);color:var(--herb)}
+.wk-st.need{background:var(--warn-soft,#fde7ef);color:var(--warn)}
+.wk-more{width:100%;background:none;border:0;padding:12px;font:inherit;font-weight:700;color:var(--herb)}
 </style>
 
 </head>
@@ -538,7 +547,7 @@ SEEDS.forEach(sd=>{if(!state.seeds.includes(sd.id)){sd.items.forEach(x=>state.ex
 BOUGHT.forEach(b=>{if(state.seeds.includes(b.id))return;state.extra=state.extra.filter(x=>!b.drop.some(d=>x.n.toLowerCase().includes(d)));b.have.forEach(k=>state.have.add(k));(b.remove||[]).forEach(k=>state.have.delete(k));state.seeds.push(b.id);save()});
 $("#saveState").textContent="Saved on this phone";
 /* auto update: if a newer version is live, reload once to get it */
-const APP_VERSION="2026-12-19-7";
+const APP_VERSION="2026-12-20-1";
 async function checkUpdate(){try{const t=await (await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"})).text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION&&sessionStorage.getItem("upd")!==m[1]){sessionStorage.setItem("upd",m[1]);location.replace(location.pathname+"?v="+encodeURIComponent(m[1]))}}catch(e){}}
 checkUpdate();document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()});
 
@@ -563,13 +572,15 @@ const CATS=[
 $("#sortSel").onchange=e=>{sortBy=e.target.value;renderRecipes()};
 $("#catSel").onchange=e=>{filter=e.target.value;renderRecipes()};
 function browse(f){filter=f;query="";$("#q").value="";renderRecipes();show("recipes")}
-function weekSection(){
+function weekSection(limit){
   const rs=state.plan.map(id=>all().find(r=>r.id===id)).filter(Boolean);
   if(!rs.length)return "";
-  return `<div class="section-h" style="margin-top:6px"><h2>Cooking this week</h2><span>${rs.length} meal${rs.length===1?"":"s"}</span></div><div class="list">${rs.map(r=>card(r)).join("")}</div>`;
+  const shown=limit?rs.slice(0,limit):rs;
+  const row=r=>{const m=missing(r);const st=m.length?`<span class="wk-st need">Need ${m.length===1?esc(m[0]):m.length+" things"}</span>`:`<span class="wk-st ok">Ready</span>`;const p=PROTEIN[r.id];return `<button class="wk-row" data-open="${r.id}"><span class="wk-name">${esc(r.name)}<span class="wk-meta">${fmtTime(r.time)}${p?" · "+p[0]+"g protein":""}</span></span>${st}</button>`};
+  return `<div class="section-h" style="margin-top:6px"><h2>Cooking this week</h2><span>${rs.length} meal${rs.length===1?"":"s"}</span></div><div class="wk">${shown.map(row).join("")}${limit&&rs.length>limit?`<button class="wk-more" data-go="recipes">See all ${rs.length}</button>`:""}</div>`;
 }
 function renderHome(){
-  $("#weekTop").innerHTML=weekSection();
+  $("#weekTop").innerHTML=weekSection(4);
   const h=new Date().getHours();$("#greet").textContent=(h<12?"Morning":h<18?"Hi":"Evening")+", Lemis";
   const sorted=all().slice().sort(byClose);const ready=sorted.filter(r=>!missing(r).length);const close=sorted.filter(r=>{const n=missing(r).length;return n>0&&n<=2}).slice(0,4);
   const row=r=>{const m=missing(r);return `<button data-open="${r.id}">${esc(r.name)}${m.length?` <span style="opacity:.8">· need ${m.map(esc).join(", ")}</span>`:""}</button>`};
