@@ -217,6 +217,10 @@ details.acc .pantry{padding:0 16px 16px}
 #weekTop:empty{display:none}
 #weekTop .section-h{margin-top:8px}
 .section-h+.wk,.section-h+.list,.section-h+.fz,.section-h+.ing,.section-h+.tl,.section-h+.kgroups,.section-h+.search{margin-top:12px}
+#freezerBox:not(:empty){margin-bottom:24px}
+.later{display:grid;gap:2px;padding:10px 0;border-top:1px solid var(--line)}
+.later b{font-weight:600;font-size:.95rem}
+.later span{font-size:.88rem;color:var(--muted)}
 </style>
 
 </head>
@@ -267,6 +271,7 @@ details.acc .pantry{padding:0 16px 16px}
   </section>
 
   <section class="view" id="view-batch" hidden>
+    <div id="freezerBox"></div>
     <div class="section-h"><h2>Batch cook</h2><span id="batchCount"></span></div>
     <div id="batchSel" class="list"></div>
     <div class="row"><button class="btn" id="pickBatch">Pick recipes</button><button class="btn ghost" id="clearBatch">Clear</button></div>
@@ -345,7 +350,7 @@ i:[["500g","lamb, diced (bone in or boneless)","lamb"],["300g (1 bag)","frozen o
 s:["Heat 2 tbsp oil and fry the onions on medium until deep golden, about 10 minutes.","Add the ginger and garlic paste and green chillies. Cook for 1 minute.","Add the lamb and sear on high for 5 minutes until browned all over.","Add the chilli powder, turmeric, ground coriander, cumin and salt. Stir for 1 minute, then add the tomatoes and cook until the oil separates, about 5 minutes.","Add 250ml water. Pressure cook for 20 minutes, or cover and simmer on low for 60 to 75 minutes until the lamb is tender.","Meanwhile, fry the okra from frozen in 1 tbsp oil on high for 8 to 10 minutes until it's no longer slimy. (Or air fry at 200°C for 12 minutes.)","Stir the okra into the lamb with the garam masala. Simmer uncovered for 10 minutes until thick.","Finish with coriander. Serve with rice, roti or protein naan."],
 n:"About 30g protein per portion. Frying the okra separately first stops it going slimy. Freezer: cool, portion and freeze for up to 3 months. Reheat until piping hot."},
 
-{id:"homemade-burger-patties",name:"Seasoned Beef Burger Patties",cat:"Mains",time:25,serves:8,tags:["high protein","freezer","air fryer"],kit:"Big bowl, air fryer or frying pan, baking paper",
+{id:"homemade-burger-patties",name:"Seasoned Beef Burger Patties",cat:"Mains",time:25,serves:4,tags:["high protein","freezer","air fryer"],kit:"Big bowl, air fryer or frying pan, baking paper",
 i:[["1kg","halal beef mince (about 20% fat)","beef mince"],["1","onion, finely grated and squeezed dry","onion"],["2 cloves","garlic, grated","garlic"],["1 tbsp","soy sauce","soy sauce"],["1 tsp","mustard","mustard",1],["2 tsp","smoked paprika","paprika"],["1 tsp","garlic powder","garlic powder"],["1 tsp","onion powder","onion powder",1],["1/2 tsp","chilli flakes","chilli flakes",1],["2 tsp","salt",""],["1 tsp","black pepper",""],["1 handful","parsley, finely chopped","parsley",1],["","to serve: brioche buns, cheese slices, lettuce, burger sauce","bread",1]],
 s:["Put the mince in a big bowl. Add the squeezed onion, garlic, soy sauce, mustard, smoked paprika, garlic powder, onion powder, chilli flakes, salt, pepper and parsley.","Mix with your hands until the seasoning is spread evenly, about 1 minute. Don't overwork it or the burgers go tough.","Fry a small spoonful in a pan and taste it. Add more salt or spice to the bowl if it needs it.","Split into 8 balls of about 125g, then flatten each into a patty about 2cm thick and a bit wider than your bun. Press a dip in the middle with your thumb.","To freeze: lay on a tray lined with baking paper, freeze for 2 hours until solid, then stack in a bag with baking paper between them. Label with the date.","To cook from frozen: air fry at 200°C for 14 to 16 minutes, flipping halfway, or fry in a hot pan for 6 to 7 minutes each side. Add a cheese slice for the last minute.","Serve in toasted buns with lettuce and burger sauce."],
 n:"About 22g protein per patty, so 2 patties is about 44g. Burger sauce: 2 tbsp mayo, 1 tbsp ketchup, 1 tsp mustard and a pinch of smoked paprika. Freezer: up to 3 months."},
@@ -524,10 +529,16 @@ const PANTRY = {
 const $=s=>document.querySelector(s);
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ALLKEYS=new Set(Object.values(PANTRY).flat());
-let state={have:new Set([...PANTRY.Spices,"rice","flour","sugar","soy sauce","garlic","onion"]),plan:[],got:[],custom:[],batch:{},extra:[],seeds:[]};
+let state={have:new Set([...PANTRY.Spices,"rice","flour","sugar","soy sauce","garlic","onion"]),plan:[],got:[],custom:[],batch:{},extra:[],seeds:[],frozen:{},thaw:[],thawN:{}};
 let recView="all", sortBy="best", filter="All", query="", pquery="", ref=null, writeTimer=null, lastWritten="";
 
 function all(){return RECIPES.concat(state.custom)}
+/* ingredients that are NOT frozen with the dish: bought and added fresh on the day it's eaten */
+const FRESH={"bulgogi":[9,10,11],"air-fryer-paprika-thighs":[1],"adana":[7,8,9,10,11,12,13,14,15],"thai-meatball-curry":[10,11],"simple-chicken-curry":[14,15],"pakistani-chicken-curry":[12],"butter-chicken":[21],"lamb-curry":[15],"bhindi-gosht":[13],"homemade-burger-patties":[12],"mini-fillet-katsu":[15],"katsu-curry":[14],"coconut-milk-chicken":[12,13],"nandos-chicken":[10,11],"kodiak-pancakes":[5],"kodiak-pancake-bowl":[6,7,8,9,10],"buttermilk-pancakes":[10,12],"sticky-date-pancake-bowl":[6,7,8,9],"air-fryer-chicken-fillets":[7,8],"chicken-steak-burger":[7,8,9],"gochujang-chicken":[7,8],"chicken-shawarma":[10]};
+const freshIdx=r=>FRESH[r.id]||[];
+const freshOf=r=>freshIdx(r).map(i=>r.i[i]).filter(Boolean);
+const freshName=x=>x[1].replace(/^to serve:\s*/i,"").replace(/\s*\([^)]*\)/g,"").replace(/,?\s+to (serve|garnish|finish|top)$/i,"").replace(/,\s*(finely\s+)?(sliced|grated|chopped|minced|halved|diced|beaten|melted|softened|slit|pitted)\b.*$/i,"");
+function freshMissing(r){return [...new Set(freshOf(r).filter(x=>x[2]&&!x[3]&&!state.have.has(x[2])).map(x=>x[2]))]}
 function req(r){return [...new Set(r.i.filter(x=>x[2]&&!x[3]).map(x=>x[2]))]}
 const FLEX=new Set([...PANTRY.Spices,"coriander","parsley","chives","dill","oregano","rosemary","thyme","sesame seeds","chilli flakes","spring onions","lemon","lime","honey","sugar","brown sugar","icing sugar","vanilla","berries","pomegranate","mustard","vinegar","rice vinegar","oyster sauce","hoisin","sesame oil","tomato puree","green chillies","red chillies","dried chillies","chilli paste","miso paste","pak choi","sofrito","sazon","protein powder","cocoa"]);
 const SUBS={"onion":["red onion","shallot"],"red onion":["onion","shallot"],"shallot":["onion","red onion"],"chicken thighs":["chicken breast"],"chicken breast":["chicken thighs"],"spaghetti":["linguine"],"ramen noodles":["spaghetti","linguine"],"linguine":["spaghetti"],"greek yogurt":["plain yogurt"],"plain yogurt":["greek yogurt"],"double cream":["creme fraiche"],"creme fraiche":["double cream","greek yogurt"],"tinned tomatoes":["passata","tomatoes"],"passata":["tinned tomatoes"],"tomatoes":["tinned tomatoes","passata","cherry tomatoes"],"cherry tomatoes":["tomatoes"],"ghee":["butter"],"butter":["ghee"],"garlic":["garlic powder"],"ginger":["ginger powder"],"buttermilk":["milk"],"beef mince":["lamb mince"],"lamb mince":["beef mince"],"self raising flour":["flour"],"lamb":["lamb mince"],"red pepper paste":["tomato puree"],"pasta sauce":["passata","tinned tomatoes"],"ribeye steak":["steak"],"cheddar":["mozzarella"],"mozzarella":["cheddar"],"gouda":["cheddar"]};
@@ -536,13 +547,13 @@ function analyse(r){
   req(r).forEach(k=>{if(state.have.has(k))return;const s=(SUBS[k]||[]).find(x=>state.have.has(x));if(s){swap[k]=s;return}(FLEX.has(k)?skip:need).push(k)});
   return {need,skip,swap};
 }
-function missing(r){return analyse(r).need}
+function missing(r){return state.thaw.includes(r.id)?freshMissing(r):analyse(r).need}
 function fmtTime(m){return m>=60?(Math.floor(m/60)+" hr"+(m%60?" "+m%60+" min":"")):m+" min"}
 function gasNote(r){return r.s.join(" ").match(/gas mark [0-9]+( to [0-9]+)?/i)?.[0]}
 
 /* ---------- storage ---------- */
-function snapshot(){return {have:[...state.have],plan:state.plan,got:state.got,custom:state.custom,batch:state.batch,extra:state.extra,seeds:state.seeds}}
-function apply(d){if(!d)return;state.have=new Set(d.have||[]);state.plan=d.plan||[];state.got=d.got||[];state.custom=d.custom||[];state.batch=d.batch||{};state.extra=d.extra||[];state.seeds=d.seeds||[];for(const o of ["bulgogi beef","thin sliced steak"])if(state.have.delete(o))state.have.add("ribeye steak");render()}
+function snapshot(){return {have:[...state.have],plan:state.plan,got:state.got,custom:state.custom,batch:state.batch,extra:state.extra,seeds:state.seeds,frozen:state.frozen,thaw:state.thaw,thawN:state.thawN}}
+function apply(d){if(!d)return;state.have=new Set(d.have||[]);state.plan=d.plan||[];state.got=d.got||[];state.custom=d.custom||[];state.batch=d.batch||{};state.extra=d.extra||[];state.seeds=d.seeds||[];state.frozen=d.frozen||{};state.thaw=d.thaw||[];state.thawN=d.thawN||{};for(const o of ["bulgogi beef","thin sliced steak"])if(state.have.delete(o))state.have.add("ribeye steak");render()}
 function save(){
   const body=snapshot(); const json=JSON.stringify(body);
   try{localStorage.setItem("kitchen",json)}catch(e){}
@@ -553,10 +564,12 @@ const SEEDS=[{id:"butcher-dec-2026",items:[["Thin sliced steak for bulgogi","1kg
 const BOUGHT=[{id:"bought-2026-12-19",drop:["thin sliced steak","steaks","beef mince","lamb mince","chicken mince"],have:["steak","ribeye steak","beef mince","lamb mince","chicken mince"]},{id:"fix-chicken-2026-12-19",drop:[],have:["chicken breast"],remove:["chicken mince"]},{id:"fix-chicken-mince-2026-12-19b",drop:[],have:["chicken mince"]}];
 SEEDS.forEach(sd=>{if(!state.seeds.includes(sd.id)){sd.items.forEach(x=>state.extra.push({id:"x"+Date.now()+Math.random().toString(36).slice(2,6),...x}));state.seeds.push(sd.id);save()}});
 BOUGHT.forEach(b=>{if(state.seeds.includes(b.id))return;state.extra=state.extra.filter(x=>!b.drop.some(d=>x.n.toLowerCase().includes(d)));b.have.forEach(k=>state.have.add(k));(b.remove||[]).forEach(k=>state.have.delete(k));state.seeds.push(b.id);save()});
-{const n=state.plan.length;state.plan=state.plan.filter(x=>!state.batch[x]);if(state.plan.length!==n)save()}
+{const n=state.plan.length;state.plan=state.plan.filter(x=>!state.batch[x]||state.thaw.includes(x));if(state.plan.length!==n)save()}
+{const id="burger-portions-2026-12-20";if(!state.seeds.includes(id)){for(const o of [state.batch,state.frozen]){const k="homemade-burger-patties";if(o[k])o[k]=Math.max(1,Math.round(o[k]/2))}state.seeds.push(id);save()}}
+{const id="freezer-2026-12-20";if(!state.seeds.includes(id)){Object.entries({"bulgogi":6,"thai-meatball-curry":4,"mini-fillet-katsu":2}).forEach(([k,n])=>{if(!state.frozen[k])state.frozen[k]=n;delete state.batch[k]});state.seeds.push(id);save()}}
 $("#saveState").textContent="Saved on this phone";
 /* auto update: if a newer version is live, reload once to get it */
-const APP_VERSION="2026-12-20-4";
+const APP_VERSION="2026-12-20-6";
 async function checkUpdate(){try{const t=await (await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"})).text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION&&sessionStorage.getItem("upd")!==m[1]){sessionStorage.setItem("upd",m[1]);location.replace(location.pathname+"?v="+encodeURIComponent(m[1]))}}catch(e){}}
 checkUpdate();document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()});
 
@@ -582,11 +595,12 @@ $("#recSeg").onclick=e=>{const b=e.target.closest("[data-rv]");if(!b)return;recV
 $("#sortSel").onchange=e=>{sortBy=e.target.value;renderRecipes()};
 $("#catSel").onchange=e=>{filter=e.target.value;renderRecipes()};
 function browse(f){filter=f;query="";$("#q").value="";renderRecipes();show("recipes")}
+function freezerCard(){const ids=Object.keys(state.frozen).filter(id=>state.frozen[id]>0);if(!ids.length)return "";const n=ids.reduce((a,id)=>a+state.frozen[id],0);return `<button class="card" data-go="batch" style="margin-top:10px"><h3>In your freezer: ${n} portions</h3><span class="meta">${esc(ids.map(id=>(all().find(r=>r.id===id)||{}).name).filter(Boolean).join(", "))}</span></button>`}
 function weekSection(limit){
   const rs=state.plan.map(id=>all().find(r=>r.id===id)).filter(Boolean);
   if(!rs.length)return "";
   const shown=limit?rs.slice(0,limit):rs;
-  const row=r=>{const m=missing(r);const st=m.length?`<span class="wk-st need">Need ${m.length===1?esc(m[0]):m.length+" things"}</span>`:`<span class="wk-st ok">Ready</span>`;const p=PROTEIN[r.id];return `<button class="wk-row" data-open="${r.id}"><span class="wk-name">${esc(r.name)}<span class="wk-meta">${fmtTime(r.time)}${p?" · "+p[0]+"g protein":""}</span></span>${st}</button>`};
+  const row=r=>{const m=missing(r);const st=m.length?`<span class="wk-st need">Need ${m.length===1?esc(m[0]):m.length+" things"}</span>`:`<span class="wk-st ok">Ready</span>`;const p=PROTEIN[r.id];return `<button class="wk-row" data-open="${r.id}"><span class="wk-name">${esc(r.name)}<span class="wk-meta">${state.thaw.includes(r.id)?"From freezer":fmtTime(r.time)}${p?" · "+p[0]+"g protein":""}</span></span>${st}</button>`};
   return `<div class="section-h" style="margin-top:6px"><h2>Cooking this week</h2><span>${rs.length} meal${rs.length===1?"":"s"}</span></div><div class="wk">${shown.map(row).join("")}${limit&&rs.length>limit?`<button class="wk-more" data-go="recipes">See all ${rs.length}</button>`:""}</div>`;
 }
 function renderHome(){
@@ -601,9 +615,9 @@ function renderHome(){
   const plan=state.plan.length;
   const bsel=batchSelection();const bport=bsel.reduce((n,x)=>n+x.portions,0);
   $("#weekPeek").innerHTML=(plan?`<button class="card" data-go="shop"><h3>This week: ${plan} meal${plan===1?"":"s"} planned</h3><span class="status st-near">${shopItems().length} to buy</span><span class="meta">Open your shopping list</span></button>`:"")
-   +(bsel.length?`<button class="card" data-go="batch" style="margin-top:10px"><h3>Batch cook: ${bsel.length} recipe${bsel.length===1?"":"s"}, ${bport} portions</h3><span class="status st-ok">${batchItems().buy.length} to buy</span><span class="meta">Shopping list and cook order</span></button>`:"");
+   +(bsel.length?`<button class="card" data-go="batch" style="margin-top:10px"><h3>Batch cook: ${bsel.length} recipe${bsel.length===1?"":"s"}, ${bport} portions</h3><span class="status st-ok">${batchItems().buy.length} to buy</span><span class="meta">Containers and cook order</span></button>`:"")+freezerCard();
 }
-document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)show(g.dataset.go);const c=e.target.closest("[data-cat]");if(c)browse(c.dataset.cat)});
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){show(g.dataset.go);if(g.dataset.go==="recipes"&&g.classList.contains("wk-more")){recView="week";renderRecipes()}}const c=e.target.closest("[data-cat]");if(c)browse(c.dataset.cat)});
 
 /* ---------- recipes ---------- */
 $("#q").oninput=e=>{query=e.target.value.toLowerCase().trim();renderRecipes()};
@@ -633,14 +647,16 @@ document.addEventListener("click",e=>{const o=e.target.closest("[data-open]");if
 /* ---------- recipe sheet ---------- */
 function openRecipe(id){
   const r=all().find(x=>x.id===id);if(!r)return;
-  const inPlan=state.plan.includes(id);const inBatch=!!state.batch[id];const gas=gasNote(r);const A=analyse(r);
+  const inPlan=state.plan.includes(id);const inBatch=!!state.batch[id];const gas=gasNote(r);const A=analyse(r);const fzNow=(state.frozen[id]||0)>0||state.thaw.includes(id);const sp=servePlan(r);
   $("#sheetBody").innerHTML=`
     <button class="back" id="closeSheet">‹ Back</button>
     <h2>${esc(r.name)}</h2>
     <div class="facts"><span class="fact"><b>${fmtTime(r.time)}</b></span><span class="fact">Serves <b>${r.serves}</b></span>${gas?`<span class="fact">Oven <b>${esc(gas)}</b></span>`:""}${r.kit?`<span class="fact">${esc(r.kit)}</span>`:""}${r.src?`<span class="fact">From ${esc(r.src)}</span>`:""}</div>${PROTEIN[r.id]?`<div class="pbox" style="gap:6px"><div class="pbox-h"><h3>About ${PROTEIN[r.id][0]}g protein</h3><span>per portion</span></div><div style="font-size:.95rem">Portion: ${esc(PROTEIN[r.id][1])}</div>${PROTEIN[r.id][2]?`<div style="font-size:.9rem;color:var(--muted)">${esc(PROTEIN[r.id][2])}</div>`:""}</div>`:""}
-    <div class="row"><button class="btn${inBatch?" ghost":""}" id="planBtn">${inPlan?"Remove from this week":"Cook this week"}</button><button class="btn${inBatch?"":" ghost"}" id="batchBtn">${inBatch?"Remove from batch cook":"Add to batch cook"}</button>${r.mine?`<button class="btn ghost" id="delBtn">Delete recipe</button>`:""}</div>
-    <div class="section-h"><h2 style="font-size:1.15rem">Ingredients</h2><span>${A.need.length?A.need.length+" to get":"Good to go"}</span></div>
-    <ul class="ing">${r.i.map(x=>{const k=x[2];const basic=!k;const hint=!k||state.have.has(k)?"":A.swap[k]?` <span class="opt" style="color:var(--herb)">use ${esc(A.swap[k])}</span>`:(x[3]||FLEX.has(k))?' <span class="opt">can skip</span>':' <span class="opt" style="color:var(--warn)">need</span>';return `<li class="${basic?"basic":""}"><button class="dot" aria-label="I have ${esc(x[1])}" aria-pressed="${k&&state.have.has(k)}" data-k="${esc(k)}"></button><span><span class="q">${esc(x[0])}</span> ${esc(x[1])}${x[3]&&state.have.has(k)?' <span class="opt">optional</span>':""}${hint}</span></li>`}).join("")}</ul>
+    ${state.frozen[r.id]||state.thaw.includes(r.id)?`<div class="pbox" style="gap:6px"><div class="pbox-h"><h3>In your freezer</h3><span>${state.frozen[r.id]||0} portion${(state.frozen[r.id]||0)===1?"":"s"} left</span></div>${freshOf(r).filter(x=>x[2]).length?`<div style="font-size:.95rem">Fresh on the day: ${esc(freshOf(r).filter(x=>x[2]).map(freshName).join(", "))}</div>`:""}</div>`:""}
+    <div class="row"><button class="btn${inBatch?" ghost":""}" id="planBtn">${inPlan?"Remove from this week":(state.frozen[r.id]||0)>0?"Defrost for this week":"Cook this week"}</button><button class="btn${inBatch?"":" ghost"}" id="batchBtn">${inBatch?"Remove from batch cook":"Add to batch cook"}</button>${r.mine?`<button class="btn ghost" id="delBtn">Delete recipe</button>`:""}</div>
+    ${fzNow&&sp?`<h2 style="font-size:1.15rem">From freezer to plate</h2><ol class="steps">${sp.map(s=>`<li><span>${esc(s)}</span></li>`).join("")}</ol>`:""}
+    <div class="section-h"><h2 style="font-size:1.15rem">${fzNow&&sp?"Making it from scratch":"Ingredients"}</h2><span>${A.need.length?A.need.length+" to get":"Good to go"}</span></div>
+    <ul class="ing">${r.i.map((x,xi)=>{const k=x[2];const frz=FZTYPE[r.id]&&freshIdx(r).includes(xi);const basic=!k;const hint=!k||state.have.has(k)?"":A.swap[k]?` <span class="opt" style="color:var(--herb)">use ${esc(A.swap[k])}</span>`:(x[3]||FLEX.has(k))?' <span class="opt">can skip</span>':' <span class="opt" style="color:var(--warn)">need</span>';return `<li class="${basic?"basic":""}"><button class="dot" aria-label="I have ${esc(x[1])}" aria-pressed="${k&&state.have.has(k)}" data-k="${esc(k)}"></button><span><span class="q">${esc(x[0])}</span> ${esc(x[1])}${x[3]&&state.have.has(k)?' <span class="opt">optional</span>':""}${hint}${frz?' <span class="opt" style="color:var(--herb)">fresh on the day</span>':""}</span></li>`}).join("")}</ul>
     <h2 style="font-size:1.15rem">Method</h2>
     <ol class="steps">${r.s.map(s=>`<li><span>${esc(s)}</span></li>`).join("")}</ol>
     ${r.n?`<div class="note">${esc(r.n)}</div>`:""}`;
@@ -689,43 +705,57 @@ function renderCook(){
 }
 
 /* ---------- shopping ---------- */
-function togglePlan(id){const was=state.plan.includes(id);if(was)state.plan=state.plan.filter(x=>x!==id);else{state.plan.push(id);delete state.batch[id]}save();render();toast(was?"Removed from this week":"Added to this week")}
-function toggleBatch(id){const r=all().find(x=>x.id===id);if(!r)return;const was=!!state.batch[id];if(was)delete state.batch[id];else{state.batch[id]=r.serves;state.plan=state.plan.filter(x=>x!==id)}save();render();toast(was?"Removed from batch cook":"Added to batch cook")}
+function togglePlan(id){const was=state.plan.includes(id);const fz=!was&&(state.frozen[id]||0)>0;if(was){if(state.thaw.includes(id))unthaw(id);else state.plan=state.plan.filter(x=>x!==id)}else if(fz){thawMeal(id)}else{state.plan.push(id);delete state.batch[id]}save();render();toast(was?"Removed from this week":fz?"Defrosting for this week":"Added to this week")}
+function toggleBatch(id){const r=all().find(x=>x.id===id);if(!r)return;const was=!!state.batch[id];if(was)delete state.batch[id];else{state.batch[id]=r.serves;state.plan=state.plan.filter(x=>x!==id||state.thaw.includes(x))}save();render();toast(was?"Removed from batch cook":"Added to batch cook")}
 const BUTCHER=new Set(["chicken thighs","chicken breast","chicken niblets","chicken wings","chicken mince","chicken legs","beef mince","lamb mince","lamb","steak","ribeye steak","beef sausage"]);
 const shopOf=k=>BUTCHER.has(k)?"Butcher":"Supermarket";
 function shopItems(){
   const map=new Map();
-  state.plan.forEach(id=>{const r=all().find(x=>x.id===id);if(!r)return;const A=analyse(r);[...A.need,...A.skip].forEach(k=>{if(!map.has(k))map.set(k,[]);map.get(k).push(r.name)})});
+  state.plan.forEach(id=>{const r=all().find(x=>x.id===id);if(!r)return;const th=state.thaw.includes(id);let keys;if(th)keys=[...new Set(freshOf(r).filter(x=>x[2]&&!state.have.has(x[2])).map(x=>x[2]))];else{const A=analyse(r);keys=[...A.need,...A.skip]}keys.forEach(k=>{if(!map.has(k))map.set(k,[]);map.get(k).push(r.name+(th?" (from freezer)":""))})});
   const order=Object.keys(PANTRY);const groupOf=k=>order.find(g=>PANTRY[g].includes(k))||"Other";
   return [...map.entries()].map(([k,f])=>({k,f,g:groupOf(k)})).sort((a,b)=>order.indexOf(a.g)-order.indexOf(b.g)||a.k.localeCompare(b.k));
 }
+function laterItems(){
+  const out=[],seen=new Set();
+  const add=r=>{if(seen.has(r.id))return;const it=freshOf(r).filter(x=>{const k=x[2];if(!k)return false;return !((PANTRY.Cupboard.includes(k)||PANTRY.Spices.includes(k))&&state.have.has(k))});if(!it.length)return;seen.add(r.id);out.push({r,it})};
+  batchSelection().forEach(x=>add(x.r));
+  Object.keys(state.frozen).forEach(id=>{if(state.thaw.includes(id))return;const r=all().find(x=>x.id===id);if(r)add(r)});
+  return out;
+}
+function shopData(){
+  const week=shopItems(),buy=batchItems().buy,later=laterItems();
+  const covered=n=>week.some(r=>n.includes(r.k))||buy.some(r=>n.includes(r.k));
+  const extras=state.extra.filter(x=>!covered(x.n.toLowerCase()));
+  return {week,buy,later,extras,total:new Set([...week.map(x=>x.k),...buy.map(x=>x.k)]).size+extras.length};
+}
+const SHOPNAME=sh=>sh==="Butcher"?"Butcher":"Sainsbury's or Waitrose";
 function renderShop(){
-  const plan=state.plan.map(id=>all().find(x=>x.id===id)).filter(Boolean);
-  $("#planCount").textContent=plan.length?plan.length+" planned":"";
-  $("#planList").innerHTML=plan.length?plan.map(r=>card(r)).join(""):`<div class="empty">No meals picked yet.</div>`;
-  const items=shopItems();
-  $("#shopCount").hidden=!items.length;$("#shopCount").textContent=items.length;
-  $("#shopNote").textContent=items.length?items.length+" item"+(items.length===1?"":"s"):"";
-  const total=items.length+state.extra.filter(x=>!items.some(r=>x.n.toLowerCase().includes(r.k))).length;
+  const {week,buy,later,extras,total}=shopData();
   $("#shopCount").hidden=!total;$("#shopCount").textContent=total;
-  $("#shopNote").textContent=total?total+" item"+(total===1?"":"s"):"";
-  const sec=shop=>{
-    const rec=items.filter(x=>shopOf(x.k)===shop).map(x=>({...x,q:(state.extra.find(e=>e.n.toLowerCase().includes(x.k))||{}).q}));
-    const ex=state.extra.filter(x=>x.shop===shop&&!items.some(r=>x.n.toLowerCase().includes(r.k)));
-    if(!rec.length&&!ex.length)return"";
-    return `<div class="pbox" style="padding:0;gap:0"><div class="pbox-h" style="padding:14px 16px 6px"><h3>${shop==="Butcher"?"Butcher":"Sainsbury's or Waitrose"}</h3><span>${rec.length+ex.length}</span></div><ul class="ing shop" style="border:0;background:none">${
-      rec.map(x=>`<li><button class="dot" aria-label="Bought ${esc(x.k)}" aria-pressed="false" data-buy="${esc(x.k)}"></button><span>${esc(cap(x.k))}<br><span class="for">${esc(x.f.join(", "))}</span></span><span class="for">${esc(x.q||x.g)}</span></li>`).join("")
-    }${
-      ex.map(x=>`<li><button class="dot" aria-label="Bought ${esc(x.n)}" aria-pressed="false" data-xbuy="${x.id}"></button><span>${esc(x.n)}<br><span class="for">Stock up</span></span><span class="for">${esc(x.q||"")}<button class="linkbtn" style="margin-left:10px;color:var(--muted)" aria-label="Remove ${esc(x.n)}" data-xdel="${x.id}">✕</button></span></li>`).join("")
-    }</ul></div>`};
-  $("#shopList").innerHTML=(sec("Butcher")+sec("Supermarket"))||`<div class="empty">${plan.length?"You already have everything for these meals.":"Your list fills in when you pick meals, or add something below."}</div>`;
+  $("#shopNote").textContent=total?total+" to buy":"";
+  const sub=t=>`<li class="basic"><span></span><span class="for" style="font-weight:700">${esc(t)}</span></li>`;
+  const byShop=(list,row,of)=>["Butcher","Supermarket"].map(sh=>{const l=list.filter(x=>of(x)===sh);return l.length?sub(SHOPNAME(sh))+l.map(row).join(""):""}).join("");
+  const box=(title,n,inner,cls)=>`<div class="pbox" style="padding:0;gap:0"><div class="pbox-h" style="padding:14px 16px 6px"><h3>${title}</h3><span>${n}</span></div><ul class="ing shop${cls||""}" style="border:0;background:none">${inner}</ul></div>`;
+  const xq=k=>(state.extra.find(e=>e.n.toLowerCase().includes(k))||{}).q;
+  const weekRow=x=>`<li><button class="dot" aria-label="Bought ${esc(x.k)}" aria-pressed="false" data-buy="${esc(x.k)}"></button><span>${esc(cap(x.k))}<br><span class="for">${esc(x.f.join(", "))}</span></span><span class="for">${esc(xq(x.k)||"")}</span></li>`;
+  const exRow=x=>`<li><button class="dot" aria-label="Bought ${esc(x.n)}" aria-pressed="false" data-xbuy="${x.id}"></button><span>${esc(x.n)}</span><span class="for">${esc(x.q||"")}<button class="linkbtn" style="margin-left:10px;color:var(--muted)" aria-label="Remove ${esc(x.n)}" data-xdel="${x.id}">✕</button></span></li>`;
+  let html="";
+  if(week.length)html+=box("Buy now, for this week",week.length,byShop(week,weekRow,x=>shopOf(x.k)));
+  if(buy.length)html+=box("Buy now, for batch cooking",buy.length,byShop(buy,batchLine,x=>shopOf(x.k))," bl");
+  if(extras.length)html+=box("Buy now, to stock up",extras.length,byShop(extras,exRow,x=>x.shop));
+  if(later.length)html+=`<div class="pbox" style="gap:0"><div class="pbox-h" style="padding-bottom:6px"><h3>Don't buy yet</h3><span>fresh, the week you eat it</span></div>${later.map(({r,it})=>`<div class="later"><b>${esc(r.name)}</b><span>${esc(it.map(freshName).join(", "))}</span></div>`).join("")}</div>`;
+  $("#shopList").innerHTML=html||`<div class="empty">Nothing to buy.</div>`;
 }
 $("#extraForm").onsubmit=e=>{e.preventDefault();const n=$("#xName").value.trim();if(!n)return;state.extra.push({id:"x"+Date.now(),n,q:$("#xQty").value.trim(),shop:$("#xShop").value});$("#xName").value="";$("#xQty").value="";save();render();toast("Added to the list")};
 $("#shopList").onclick=e=>{const xb=e.target.closest("[data-xbuy],[data-xdel]");if(xb){const id=xb.dataset.xbuy||xb.dataset.xdel;const it=state.extra.find(x=>x.id===id);state.extra=state.extra.filter(x=>x.id!==id);if(xb.dataset.xbuy&&it){const k=it.n.toLowerCase();const key=[...ALLKEYS].find(a=>k.includes(a));if(key)state.have.add(key)}save();render();toast(xb.dataset.xbuy?"Bought":"Removed");return}const b=e.target.closest("[data-buy]");if(!b)return;state.extra=state.extra.filter(x=>!x.n.toLowerCase().includes(b.dataset.buy));state.have.add(b.dataset.buy);save();render();toast(b.dataset.buy+" moved to your kitchen")};
 $("#clearPlan").onclick=e=>{const b=e.target;if(!state.plan.length)return;if(b.dataset.sure){state.plan=[];save();render();b.textContent="Clear the week";delete b.dataset.sure}else{b.dataset.sure=1;b.textContent="Tap again to clear"}};
 $("#copyShop").onclick=async()=>{
-  const items=shopItems();if(!items.length&&!state.extra.length){toast("Nothing to copy yet");return}
-  let txt="";["Butcher","Supermarket"].forEach(sh=>{const rec=items.filter(x=>shopOf(x.k)===sh),ex=state.extra.filter(x=>x.shop===sh&&!items.some(r=>x.n.toLowerCase().includes(r.k)));if(!rec.length&&!ex.length)return;txt+=(txt?"\n":"")+(sh==="Butcher"?"BUTCHER":"SAINSBURY'S / WAITROSE")+"\n";rec.forEach(x=>txt+="• "+cap(x.k)+"\n");ex.forEach(x=>txt+="• "+x.n+(x.q?" ("+x.q+")":"")+"\n")});
+  const {week,buy,later,extras,total}=shopData();if(!total&&!later.length){toast("Nothing to copy yet");return}
+  let txt="";const sec=(title,list,of,line)=>{if(!list.length)return;txt+=(txt?"\n":"")+title+"\n";["Butcher","Supermarket"].forEach(sh=>{const l=list.filter(x=>of(x)===sh);if(!l.length)return;txt+=SHOPNAME(sh)+":\n";l.forEach(x=>txt+="• "+line(x)+"\n")})};
+  sec("BUY NOW, THIS WEEK",week,x=>shopOf(x.k),x=>cap(x.k));
+  sec("BUY NOW, BATCH COOKING",buy,x=>shopOf(x.k),x=>((x.total||x.parts.map(p=>p.q).filter(Boolean).join(" + "))+" "+x.k).trim());
+  sec("BUY NOW, STOCK UP",extras,x=>x.shop,x=>x.n+(x.q?" ("+x.q+")":""));
+  if(later.length){txt+=(txt?"\n":"")+"DON'T BUY YET (fresh, the week you eat it)\n";later.forEach(({r,it})=>txt+="• "+r.name+": "+it.map(freshName).join(", ")+"\n")}
   try{await navigator.clipboard.writeText(txt);toast("List copied")}catch(e){const t=$("#copyFallback");t.hidden=false;t.value=txt;t.select();toast("Select and copy the list below")}
 };
 
@@ -767,6 +797,19 @@ function sumQty(parts){ // ["750g","800g"] -> "1550g"; ["4 cloves","2 tbsp","3 c
   return out.join(" + ")+(extra?" + extra":"");
 }
 const FZTYPE={"thai-meatball-curry": "curry", "simple-chicken-curry": "curry", "pakistani-chicken-curry": "curry", "butter-chicken": "curry", "lamb-curry": "curry", "bhindi-gosht": "curry", "coconut-milk-chicken": "curry", "katsu-curry": "katsu", "mini-fillet-katsu": "katsu", "coconut-lime-salmon": "curry", "meat-pilau": "rice", "chicken-and-rice": "rice", "boneless-chicken-rice": "rice", "million-dollar-spaghetti": "rice", "bulgogi": "kit", "adana": "mince", "air-fryer-chicken-fillets": "kit", "juicy-chicken-bites": "kit", "air-fryer-paprika-thighs": "kit", "chicken-tikka-bites": "kit", "gochujang-chicken": "kit", "chicken-shawarma": "kit", "nandos-chicken": "kit", "smooth-chicken-nuggets": "pieces", "chicken-steak-burger": "pieces", "homemade-burger-patties": "pieces", "protein-naan": "bread", "kodiak-pancakes": "bread", "buttermilk-pancakes": "bread", "kodiak-pancake-bowl": "ramekin", "sticky-date-pancake-bowl": "ramekin"};
+const SERVE={"bulgogi": ["The night before: move 1 bag from the freezer onto a plate in the fridge.", "25 minutes before you eat: put 1 portion of rice on in the rice cooker.", "Slice 2 spring onions thinly.", "Put the large frying pan on high heat with 1 tsp oil. Wait 2 minutes until it is very hot.", "Lift half the beef out of the bag and spread it in the pan in one layer. Leave it for 1 minute without touching, then stir for 1 to 2 minutes until browned with no pink. Tip it onto a plate.", "Cook the other half the same way.", "Put all the beef back in the pan, pour in the marinade left in the bag and let it bubble for 1 minute.", "Spoon the beef over the rice. Top with the spring onions and 1/2 tsp sesame seeds."], "thai-meatball-curry": ["The night before: move 1 container (2 portions) from the freezer to the fridge.", "25 minutes before you eat: put 1 portion of rice on in the rice cooker.", "Spoon half the container into the grey saucepan: 4 meatballs and half the sauce. Put the other half back in the fridge for tomorrow.", "Add 2 tbsp water. Put the lid on and heat on medium for 8 to 10 minutes, stirring gently every 2 minutes.", "It is ready when the sauce is bubbling and a meatball cut in half is steaming hot in the middle.", "Slice 1 spring onion.", "Serve the curry over the rice with the spring onion on top.", "Tomorrow: heat the other half the same way. Only reheat it once."], "mini-fillet-katsu": ["No defrosting. Put 1 portion of rice on in the rice cooker.", "Heat the air fryer to 200°C for 3 minutes.", "Take 1 bag (2 fillets) out of the freezer. Spray both sides of each fillet with oil.", "Lay them in the air fryer basket in one layer, not touching.", "Air fry at 200°C for 14 to 16 minutes. Flip them at 7 minutes.", "They are done when deep golden, and the thickest part cut open is white with no pink.", "Sauce, while the chicken cooks: put 150ml water and 1 Golden Curry block in the grey saucepan on medium heat. Stir for 5 minutes until the block has melted and the sauce is thick. If you have saved sauce, heat that until bubbling instead.", "Slice the chicken, lay it on the rice and pour the sauce over."], "adana": ["The night before: move 1 bag (2 portions) from the freezer onto a plate in the fridge.", "Turn the oven to gas mark 7. Line a baking tray with baking paper.", "Press the mince onto the tray in an even rectangle about 1.5cm thick. Press a spatula down to cut it into 4 long strips. Drizzle 1 tsp olive oil over the top.", "Put 1 portion of rice on in the rice cooker.", "Bake on the top shelf for 15 to 18 minutes, until browned and sizzling with no pink in the middle.", "Cacik, while it bakes: grate 1/2 cucumber and squeeze the water out with your hands. Mix it with 250g Greek yogurt, 1/2 crushed garlic clove, 1/2 tsp dried mint, 1/2 tbsp lemon juice, 1/2 tbsp olive oil and 1/4 tsp salt.", "Sumac onions: thinly slice 1/2 red onion and chop 1 tomato. Mix with 1/2 tsp sumac, 1/2 tbsp lemon juice and a pinch of salt.", "Serve 2 kebabs with rice, half the cacik and half the onions.", "Tomorrow: put the other 2 kebabs in the air fryer at 180°C for 4 minutes until hot through. Eat with the rest of the cacik and onions."], "homemade-burger-patties": ["No defrosting. Take 2 patties out of the freezer.", "Heat the air fryer to 200°C for 3 minutes.", "Air fry the patties at 200°C for 14 to 16 minutes. Flip them at 7 minutes.", "Put 1 cheese slice on each patty for the last 1 minute.", "Cut one patty in the middle to check: no pink, and the juices run clear.", "Burger sauce, while they cook: mix 2 tbsp mayo, 1 tbsp ketchup, 1 tsp mustard and a pinch of smoked paprika.", "Slice 1 brioche bun and toast it cut side down in a dry frying pan on medium heat for 1 minute.", "Build it: bottom bun, 1 tbsp sauce, lettuce, both patties, top bun."]};
+const PACK2=new Set(["curry","rice","mince"]);
+function packSize(id){return PACK2.has(FZTYPE[id])?2:1}
+function servePlan(r){
+  if(SERVE[r.id])return SERVE[r.id];const t=FZTYPE[r.id];if(!t)return null;
+  const rice="25 minutes before you eat: put 1 portion of rice on in the rice cooker.";
+  if(t==="curry")return ["The night before: move 1 container (2 portions) from the freezer to the fridge.",rice,"Spoon half the container into a saucepan. Put the other half back in the fridge for tomorrow.","Add 2 tbsp water. Put the lid on and heat on medium for 8 to 10 minutes, stirring every 2 minutes.","It is ready when the sauce is bubbling and the biggest piece of meat cut in half is steaming hot in the middle.","Serve over the rice.","Tomorrow: heat the other half the same way. Only reheat it once."];
+  if(t==="rice")return ["The night before: move 1 container (2 portions) from the freezer to the fridge.","Spoon half into a bowl and add 1 tbsp water. Put the other half back in the fridge for tomorrow.","Cover the bowl with a plate and microwave on full power for 2 minutes. Stir, then microwave for 1 to 2 minutes more.","It is ready when it is steaming hot all the way through. Only reheat it once."];
+  if(t==="kit"){let i=-1;r.s.forEach((st,j)=>{if(j<3&&AHEAD_RE.test(st))i=j});return ["The night before: move 1 bag from the freezer onto a plate in the fridge.",...r.s.slice(i+1)]}
+  const f=freezePlan(r,1);return f?f.eat:null;
+}
+function thawMeal(id){const n=Math.min(packSize(id),state.frozen[id]||0)||1;state.thawN[id]=n;if(!state.thaw.includes(id))state.thaw.push(id);if(!state.plan.includes(id))state.plan.push(id);state.frozen[id]=Math.max(0,(state.frozen[id]||0)-n)}
+function unthaw(id){state.thaw=state.thaw.filter(x=>x!==id);state.plan=state.plan.filter(x=>x!==id);state.frozen[id]=(state.frozen[id]||0)+(state.thawN[id]||1);delete state.thawN[id]}
 function freezePlan(r,p){
   const t=FZTYPE[r.id];if(!t)return null;const c=Math.ceil(p/2),odd=p%2;
   const lbl=`Label each one with "${r.name}", the number of portions and today's date.`;
@@ -786,7 +829,7 @@ function freezePlan(r,p){
 function batchSelection(){return Object.entries(state.batch).map(([id,p])=>{const r=all().find(x=>x.id===id);return r?{r,portions:+p||r.serves,m:(+p||r.serves)/r.serves}:null}).filter(Boolean)}
 function batchItems(){
   const map=new Map();
-  batchSelection().forEach(({r,m})=>r.i.forEach(x=>{const k=x[2];if(!k)return;if(!map.has(k))map.set(k,{k,parts:[],opt:true});const e=map.get(k);e.parts.push({q:scaleQty(x[0],m),name:x[1],r:r.name});if(!x[3])e.opt=false}));
+  batchSelection().forEach(({r,m})=>r.i.forEach((x,i)=>{const k=x[2];if(!k||freshIdx(r).includes(i))return;if(!map.has(k))map.set(k,{k,parts:[],opt:true});const e=map.get(k);e.parts.push({q:scaleQty(x[0],m),name:x[1],r:r.name});if(!x[3])e.opt=false}));
   const order=Object.keys(PANTRY);const groupOf=k=>order.find(g=>PANTRY[g].includes(k))||"Other";
   const items=[...map.values()].map(e=>({...e,g:groupOf(e.k),total:sumQty(e.parts.map(p=>p.q)),fors:[...new Set(e.parts.map(p=>p.r))]})).sort((a,b)=>order.indexOf(a.g)-order.indexOf(b.g)||a.k.localeCompare(b.k));
   return {buy:items.filter(x=>!state.have.has(x.k)),check:items.filter(x=>state.have.has(x.k))};
@@ -806,25 +849,25 @@ function batchLine(x){const q=x.total||x.parts.map(p=>p.q).filter(Boolean).join(
 function renderBatch(){
   const sel=batchSelection();const port=sel.reduce((n,x)=>n+x.portions,0);
   $("#batchCount").textContent=sel.length?sel.length+" recipe"+(sel.length===1?"":"s")+" · "+port+" portions":"";
-  $("#batchSel").innerHTML=sel.length?sel.map(({r,portions,m})=>`<div class="bsel"><h3>${esc(r.name)}</h3><span class="meta"><span>${fmtTime(r.time)}</span><span>Recipe serves ${r.serves}</span>${Math.abs(m-1)>1e-9?`<span>× ${fmtNum(m)} batches</span>`:""}</span><div class="stepper"><button data-bstep="-1" data-id="${r.id}" aria-label="Fewer portions">−</button><b>${portions}<small>portions</small></b><button data-bstep="1" data-id="${r.id}" aria-label="More portions">+</button></div></div>`).join(""):`<div class="empty">Nothing picked yet. Tap "Pick recipes" and choose what you're batch cooking. Curries, meatballs and pasta bakes freeze best; steak and salmon don't.</div>`;
+  const fz=[...new Set([...Object.keys(state.frozen),...state.thaw])].map(id=>({r:all().find(x=>x.id===id),n:state.frozen[id]||0})).filter(x=>x.r);
+  $("#freezerBox").innerHTML=fz.length?`<div class="section-h"><h2>In your freezer</h2><span>${fz.reduce((a,x)=>a+x.n,0)} portions</span></div><div class="list">${fz.map(({r,n})=>{const th=state.thaw.includes(r.id);const pr=PROTEIN[r.id];const fr=freshOf(r).filter(x=>x[2]).map(freshName);return `<div class="bsel"><h3 data-open="${r.id}">${esc(r.name)}</h3><span class="meta">${pr?`<span>${pr[0]}g protein each</span>`:""}</span><div class="stepper"><button data-fstep="-1" data-id="${r.id}" aria-label="Fewer portions">−</button><b>${n}<small>portions</small></b><button data-fstep="1" data-id="${r.id}" aria-label="More portions">+</button></div>${fr.length?`<span class="meta" style="grid-column:1/-1">Fresh on the day: ${esc(fr.join(", "))}</span>`:""}<div class="row" style="grid-column:1/-1;margin-top:6px"><button class="btn small${th?"":" ghost"}" data-feat="${r.id}"${!th&&!n?" disabled":""}>${th?"Defrosting this week ✓":"Defrost for this week"}</button><button class="btn small ghost" data-open="${r.id}">Steps</button></div></div>`}).join("")}</div>`:"";
+  $("#batchSel").innerHTML=sel.length?sel.map(({r,portions,m})=>`<div class="bsel"><h3>${esc(r.name)}</h3><span class="meta"><span>${fmtTime(r.time)}</span><span>Recipe serves ${r.serves}</span>${Math.abs(m-1)>1e-9?`<span>× ${fmtNum(m)} batches</span>`:""}</span><div class="stepper"><button data-bstep="-1" data-id="${r.id}" aria-label="Fewer portions">−</button><b>${portions}<small>portions</small></b><button data-bstep="1" data-id="${r.id}" aria-label="More portions">+</button></div><button class="btn small ghost" style="grid-column:1/-1;justify-self:start;margin-top:6px" data-bdone="${r.id}">Cooked, it's in the freezer</button></div>`).join(""):`<div class="empty">Nothing picked yet. Tap "Pick recipes" and choose what you're batch cooking. Curries, meatballs and pasta bakes freeze best; steak and salmon don't.</div>`;
   if(!sel.length){$("#batchOut").innerHTML="";return}
   const {buy,check}=batchItems();const {sel:plan,kits,T}=batchPlan();
   const ahead=plan.filter(s=>s.ahead.length).concat(kits);const cport=plan.reduce((n,x)=>n+x.portions,0);
   const groups=list=>{let g="";return list.map(x=>{const h=x.g!==g?`<li class="basic"><span></span><span class="for" style="font-weight:700">${esc(x.g)}</span></li>`:"";g=x.g;return h+batchLine(x)}).join("")};
   $("#batchOut").innerHTML=`
-    <div class="group"><div class="section-h"><h2>Shopping list</h2><span>${buy.length} to buy</span></div>
-    <ul class="ing shop bl">${buy.length?groups(buy):`<li class="basic"><span></span><span class="hint">You have everything, check the amounts below.</span></li>`}</ul>
-    ${check.length?`<h3 style="margin-top:4px">Already in your kitchen, check you have enough</h3><ul class="ing shop bl">${groups(check)}</ul>`:""}
-    <div class="row"><button class="btn" id="copyBatch">Copy list</button></div></div>
+    ${buy.length?`<button class="card" data-go="shop"><h3>${buy.length} thing${buy.length===1?"":"s"} to buy</h3><span class="meta">Open the Shop tab</span></button>`:""}
+    ${check.length?`<div class="group" style="margin-top:24px"><div class="section-h"><h2>Check you have enough</h2><span>${check.length}</span></div><ul class="ing shop bl">${groups(check)}</ul></div>`:""}
     <div class="group" style="margin-top:24px"><div class="section-h"><h2>Containers and freezing</h2><span>${port} portions</span></div>
-    ${sel.map(({r,portions})=>{const f=freezePlan(r,portions);const pr=PROTEIN[r.id];return `<div class="fz"><div><h4>${esc(r.name)}</h4><span class="tag">${portions} portion${portions===1?"":"s"}${pr?" · about "+pr[0]+"g protein each":""}</span></div>${f?`<div class="lbl">PACK AND FREEZE</div><ol>${f.pack.map(x=>`<li>${esc(x)}</li>`).join("")}</ol><div class="lbl">TO EAT</div><ol>${f.eat.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`:`<p class="hint" style="margin:0">This one doesn't freeze well. Keep it in the fridge and eat within 2 days.</p>`}</div>`}).join("")}
+    ${sel.map(({r,portions})=>{const f=freezePlan(r,portions);const pr=PROTEIN[r.id];return `<div class="fz"><div><h4>${esc(r.name)}</h4><span class="tag">${portions} portion${portions===1?"":"s"}${pr?" · about "+pr[0]+"g protein each":""}</span></div>${f?`<div class="lbl">PACK AND FREEZE</div><ol>${f.pack.map(x=>`<li>${esc(x)}</li>`).join("")}</ol><div class="lbl">TO EAT</div><ol>${f.eat.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>${freshOf(r).filter(x=>x[2]).length?`<div class="lbl">BUY FRESH THAT WEEK</div><div>${esc(freshOf(r).filter(x=>x[2]).map(freshName).join(", "))}</div>`:""}`:`<p class="hint" style="margin:0">This one doesn't freeze well. Keep it in the fridge and eat within 2 days.</p>`}</div>`}).join("")}
     </div>
     <div class="group" style="margin-top:24px"><div class="section-h"><h2>Cook order</h2><span>${fmtTime(T)} on the day</span></div>
     ${ahead.length?`<ul class="tl"><li><span class="t">Night before</span><div>${ahead.map(s=>`<h4>${esc(s.r.name)}${s.kit?` <span class="for" style="font-weight:400;color:var(--herb)">· freezer kit, ${s.portions} portions</span>`:""}</h4><ol>${s.ahead.map(x=>`<li>${esc(x)}</li>`).join("")}${s.kit?`<li>${esc(s.r.n)}</li>`:""}</ol>`).join("")}</div></li></ul>`:""}
     ${plan.length?`<ul class="tl">${plan.map(s=>`<li><span class="t">${clock(s.start)}</span><div><h4>Start ${esc(s.r.name)} <span class="for" style="font-weight:400;color:var(--muted)">· ${fmtTime(s.r.time)} · ${s.portions} portions</span></h4>${s.r.kit?`<div class="kit">${esc(s.r.kit)}</div>`:""}<ol>${s.day.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>${s.r.n?`<div class="kit">${esc(s.r.n)}</div>`:""}</div></li>`).join("")}
     <li><span class="t">${clock(T)}</span><div><h4>Everything's done</h4><ol><li>Leave it all to cool with the lids off, about an hour.</li><li>Portion into ${cport} containers. Don't fill glass to the brim.</li><li>Masking tape label with the dish and date. Fridge for an hour, then freezer.</li></ol></div></li></ul>`:""}
     ${kits.length?`<ul class="tl"><li><span class="t">On the night</span><div>${kits.map(s=>`<h4>${esc(s.r.name)}</h4><ol><li>Take one bag out of the freezer in the morning and leave it in the fridge.</li>${s.day.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`).join("")}</div></li></ul>`:""}</div>`;
-  $("#copyBatch").onclick=async()=>{
+  const cb=$("#copyBatch");if(cb)cb.onclick=async()=>{
     let txt="",g="";const line=x=>"• "+((x.total||x.parts.map(p=>p.q).filter(Boolean).join(" + "))+" "+x.k).trim()+(x.opt?" (optional)":"")+"\n";
     buy.forEach(x=>{if(x.g!==g){g=x.g;txt+=(txt?"\n":"")+g.toUpperCase()+"\n"}txt+=line(x)});
     if(check.length){txt+="\nCHECK YOU HAVE ENOUGH\n";check.forEach(x=>txt+=line(x))}
@@ -832,7 +875,14 @@ function renderBatch(){
   };
 }
 $("#batchOut").addEventListener("click",e=>{const b=e.target.closest("[data-buy]");if(!b)return;state.have.add(b.dataset.buy);save();render();toast(b.dataset.buy+" moved to your kitchen")});
-$("#batchSel").onclick=e=>{const b=e.target.closest("[data-bstep]");if(!b)return;const r=all().find(x=>x.id===b.dataset.id);if(!r)return;const cur=+state.batch[r.id]||r.serves;const next=cur+ +b.dataset.bstep;if(next<=0){delete state.batch[r.id]}else state.batch[r.id]=next;save();render()};
+$("#freezerBox").onclick=e=>{
+  const st=e.target.closest("[data-fstep]");if(st){const id=st.dataset.id;const n=(state.frozen[id]||0)+ +st.dataset.fstep;if(n<=0){delete state.frozen[id]}else state.frozen[id]=n;save();render();return}
+  const ea=e.target.closest("[data-feat]");if(!ea)return;const id=ea.dataset.feat;
+  if(state.thaw.includes(id)){unthaw(id);toast("Back in the freezer")}
+  else{state.plan=state.plan.filter(x=>x!==id);thawMeal(id);toast("Defrosting for this week")}
+  save();render();
+};
+$("#batchSel").onclick=e=>{const d=e.target.closest("[data-bdone]");if(d){const id=d.dataset.bdone;const r=all().find(x=>x.id===id);state.frozen[id]=(state.frozen[id]||0)+(+state.batch[id]||(r?r.serves:1));delete state.batch[id];save();render();toast("In the freezer");return}const b=e.target.closest("[data-bstep]");if(!b)return;const r=all().find(x=>x.id===b.dataset.id);if(!r)return;const cur=+state.batch[r.id]||r.serves;const next=cur+ +b.dataset.bstep;if(next<=0){delete state.batch[r.id]}else state.batch[r.id]=next;save();render()};
 $("#clearBatch").onclick=e=>{const b=e.target;if(!Object.keys(state.batch).length)return;if(b.dataset.sure){state.batch={};save();render();b.textContent="Clear";delete b.dataset.sure}else{b.dataset.sure=1;b.textContent="Tap again to clear"}};
 const FREEZES=r=>r.tags.includes("freezer")||r.tags.includes("batch cook");
 $("#pickBatch").onclick=()=>{
@@ -841,7 +891,7 @@ $("#pickBatch").onclick=()=>{
   $("#sheetBody").innerHTML=`<button class="back" id="closeSheet">‹ Back</button><h2>Pick recipes</h2><div class="list pick" id="pickList"></div><button class="btn" id="pickDone">Done</button>`;
   draw();$("#sheet").hidden=false;$("#sheet").scrollTop=0;document.body.style.overflow="hidden";
   $("#closeSheet").onclick=$("#pickDone").onclick=()=>{closeSheet();render()};
-  $("#pickList").onclick=e=>{const b=e.target.closest("[data-bpick]");if(!b)return;const r=all().find(x=>x.id===b.dataset.bpick);if(state.batch[r.id])delete state.batch[r.id];else{state.batch[r.id]=r.serves;state.plan=state.plan.filter(x=>x!==r.id)}save();draw()};
+  $("#pickList").onclick=e=>{const b=e.target.closest("[data-bpick]");if(!b)return;const r=all().find(x=>x.id===b.dataset.bpick);if(state.batch[r.id])delete state.batch[r.id];else{state.batch[r.id]=r.serves;state.plan=state.plan.filter(x=>x!==r.id||state.thaw.includes(x))}save();draw()};
 };
 
 let tt;function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,1800)}
