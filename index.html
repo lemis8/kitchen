@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#F5F6F2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#F7F6F1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111714" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -13,9 +13,6 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <title>Lemis' Kitchen</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
 <style>
 :root{padding-top:env(safe-area-inset-top,0px)}
 body{margin:0}
@@ -23,11 +20,11 @@ img{max-width:100%}
 
 /* Layout: one phone-first column; sticky header with three tabs; recipe opens as a full sheet. */
 :root{
-  --bg:#F5F6F2; --surface:#FFFFFF; --sunk:#E9ECE5; --ink:#18211D; --muted:#5F6A63; --line:#DFE3DB;
-  --accent:#1F4A3D; --accent-ink:#FFFFFF; --herb:#1F4A3D; --herb-soft:#E6EDE7; --warn:#A5432B; --warn-soft:#F7E7E1;
-  --serif:ui-serif, "New York", "Iowan Old Style", Georgia, serif;
-  --display:-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, system-ui, sans-serif;
-  --body:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif;
+  --bg:#F7F6F1; --surface:#EFEEE7; --sunk:#E4E3DA; --ink:#1B1F1C; --muted:#6F726A; --line:#E0DED3;
+  --accent:#2C5C4A; --accent-ink:#FFFFFF; --herb:#2C5C4A; --herb-soft:#DFE8DF; --warn:#A5432B; --warn-soft:#F7E7E1;
+  --serif:"Cormorant Garamond", ui-serif, Georgia, serif;
+  --display:"DM Sans", -apple-system, system-ui, sans-serif;
+  --body:"DM Sans", -apple-system, system-ui, sans-serif;
   --r:16px;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
@@ -229,38 +226,102 @@ details.fresh .ing{margin:0 0 12px}
 .bsel .fzst{grid-column:1/-1;color:var(--herb);font-size:.85rem;font-weight:600}
 .wk-row .wk-open{flex:1;min-width:0;background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit}
 .wk-row .wk-st{justify-self:start;margin-top:4px}
-/* calm look: serif titles, one solid colour, thin lines */
-.brand h1{font-size:1rem;font-weight:600;color:var(--muted)}
-.brand small{display:none}
-.sheet .wrap>h2:first-of-type,.vt,.section-h h2.vt{font-family:var(--serif);font-size:2rem;font-weight:600;letter-spacing:-.02em;line-height:1.12}
-.section-h h2:not(.vt),.sheet .wrap>h2:not(:first-of-type){font-size:1.05rem!important;font-weight:600}
-.section-h h2.vt{font-size:1.8rem}
-.hello h2{font-size:1rem;font-weight:500;color:var(--muted);letter-spacing:0}
-#view-home{gap:20px}
-#view-home .hello{margin-bottom:-14px}
-.btn{font-weight:600}
-.btn.big{width:100%;padding:15px 16px}
-.info{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:12px}
-.info .st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-.info .st div{padding-left:14px;border-left:1px solid var(--line)}
-.info .st div:first-child{padding-left:0;border-left:0}
-.info b{display:block;font-size:1.1rem;font-weight:600;font-variant-numeric:tabular-nums}
-.info .st span,.info p{color:var(--muted);font-size:.85rem;margin:0}
-.fl{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
-.fl h3{font-size:.85rem;font-weight:600;color:var(--herb);background:var(--herb-soft);padding:9px 16px;letter-spacing:0;font-family:var(--body)}
-.fl button{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:12px 16px;border:0;border-top:1px solid var(--line);background:none;text-align:left;font-weight:600}
-.fl h3+button{border-top:0}
-.fl button span{flex:1;min-width:0}
-.fl button em{font-style:normal;font-weight:500;color:var(--muted);font-size:.9rem;white-space:nowrap}
-.fl button::after{content:"";width:7px;height:7px;border:solid var(--muted);border-width:1.6px 1.6px 0 0;transform:rotate(45deg);flex:none;margin-right:2px}
-.tile{padding:12px 14px}
-.tile b{font-size:1rem;font-weight:600}
-.pbox .stepper{grid-row:auto;grid-column:auto}
-#view-home,#view-batch{gap:24px}
+/* ---- the look: small type, wide margins, soft tone on tone cards, one solid colour ---- */
+@font-face{font-family:"DM Sans";src:url(fonts/dm-sans.woff2) format("woff2");font-weight:100 1000;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url(fonts/cormorant.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url(fonts/cormorant-italic.woff2) format("woff2");font-weight:700;font-style:italic;font-display:swap}
+.vt,.steps li::before,.sheet .wrap>h2:first-of-type{font-variant-numeric:lining-nums}
+html{font-size:14.5px;-webkit-text-size-adjust:100%}
+body{font-size:1rem;line-height:1.5;padding-inline:25px}
+.sheet{padding-inline:25px}
+input,textarea,select{font-size:16px!important}
+header.top{display:none}
+section.view{padding-top:22px;gap:18px}
+.vt,.section-h h2.vt,.sheet .wrap>h2:first-of-type{font-family:var(--serif);font-size:31px;font-weight:700;letter-spacing:-.01em;line-height:1.12;margin:0}
+.vt i{color:var(--accent)}
+.section-h h2:not(.vt),.sheet .wrap>h2:not(:first-of-type){font-size:.9rem!important;font-weight:600;color:var(--muted);letter-spacing:.01em}
+.section-h span,.section-h .linkbtn{font-size:.85rem;font-weight:500}
+.section-h+.ing,.section-h+.wk,.section-h+.list,.section-h+.kgroups,.section-h+.search{margin-top:0!important}
+.sheet .section-h,.sheet .wrap>h2:not(:first-of-type){margin:12px 0 -6px}
+.group>.section-h{margin-bottom:9px}
+.hello h2{font-size:.93rem;font-weight:400;color:var(--muted);letter-spacing:0}
+.btn{font-weight:600;font-size:.97rem;border-radius:14px;padding:11px 18px}
+.btn.ghost{background:var(--bg);font-weight:500}
+.btn.small{border-radius:99px;padding:7px 14px;font-size:.85rem}
+.btn.big{width:100%;min-height:50px;border-radius:16px}
+.btn.big.ghost{background:var(--surface)}
+.back{font-weight:500;font-size:.95rem;min-height:40px}
+/* soft lists */
+.lb{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 9px;font-size:.9rem;font-weight:600;color:var(--muted)}
+.lb button{font-weight:500}
+.fl,.wk,#recipeList{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:3px 18px;overflow:hidden}
+.fl>button{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:10px 0;border:0;border-top:1px solid var(--line);background:none;text-align:left}
+.fl>button:first-child{border-top:0}
+.fl span{flex:1;min-width:0;font-weight:500;font-size:1rem;line-height:1.35}
+.fl small,.card .meta,.wk-meta{display:block;color:var(--muted);font-weight:400;font-size:.83rem;margin-top:1px}
+.fl em{font-style:normal;color:var(--muted);font-size:.85rem;white-space:nowrap}
+.grp+.grp{margin-top:26px}
+/* the one bold card */
+.now{display:flex;align-items:center;gap:14px;width:100%;border:0;border-radius:18px;padding:17px 18px;text-align:left;background:var(--accent);color:var(--accent-ink);box-shadow:0 6px 22px color-mix(in srgb,var(--accent) 26%,transparent)}
+.now span{flex:1;font-weight:600;font-size:1.03rem}
+.now small{display:block;font-weight:400;font-size:.87rem;opacity:.85;margin-top:2px}
+.now::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:1.7px 1.7px 0 0;transform:rotate(45deg);margin-right:4px}
+#view-home,#view-batch{gap:26px}
+#view-home .hello{margin-bottom:-22px}
 #view-home>:empty,#view-batch>:empty{display:none}
-#view-home .section-h+.list,#view-home .section-h+.tiles{margin-top:-12px}
+#freezerBox .vt{margin-bottom:22px}
 #freezerBox:not(:empty){margin-bottom:0}
-#freezerBox .fl,.homefz .fl{margin-top:12px}
+.wk{padding:3px 18px}.wk-row{padding:12px 0}.wk-name{font-weight:500;font-size:1rem}
+.wk-row .wk-st{background:none;padding:0;font-weight:500;font-size:.83rem;margin-top:1px}
+.wk-st.ok{display:none}
+/* recipes list */
+#recipeList{gap:0}
+#recipeList:has(>.wk){border:0;background:none;padding:0}
+#recipeList .card{border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:11px 0}
+#recipeList .card:first-child{border-top:0}
+.card h3{font-size:1rem;font-weight:500;line-height:1.35}
+.card .meta{display:flex;gap:0 10px}
+.card .status{background:none;padding:0;font-weight:500;font-size:.83rem;color:var(--muted)}
+.card .status.st-ok{color:var(--herb)}
+/* recipe page */
+.sheet .wrap{gap:16px}
+.info{padding:0;border:0;display:grid;gap:4px}
+.info .st{display:flex;gap:16px;font-size:.93rem}
+.info .st div{display:flex;gap:4px}
+.info b{font-weight:600}
+.info .st span,.info p{color:var(--muted);font-size:.93rem;margin:0}
+.pbox{border-radius:18px;padding:16px 18px}
+.pbox-h h3{font-size:1rem;font-weight:500}
+.pbox .stepper{grid-row:auto;grid-column:auto}
+.stepper{background:none;gap:2px}.stepper button{background:var(--bg);border:1px solid var(--line);font-weight:500;font-size:1rem}
+.stepper b{font-weight:600}
+.ing{border-radius:18px;padding:3px 18px}
+.ing li{padding:10px 0;gap:12px}
+.ing .q{font-weight:600}
+.ing li.part{background:none!important;border-radius:0!important;padding:16px 0 7px;border-top:1px solid var(--line)}
+.ing li.part:first-child{border-top:0;padding-top:12px}
+.ing li.part+li{border-top:0}
+.ing li.part .pn{font-size:.87rem;font-weight:600;color:var(--accent)}
+.ing li.part.off .pn{color:var(--muted)}
+.ing .pskip{border:0;background:none;padding:4px 0;color:var(--muted);font-weight:500;font-size:.83rem}
+.ing .opt{font-size:.83rem}
+.ing button.dot,.pitem .box{width:20px;height:20px;border-width:1.5px;border-color:color-mix(in srgb,var(--muted) 45%,transparent)}
+.steps{background:none;border:0;padding:0;gap:20px}
+.steps li{grid-template-columns:24px 1fr;gap:10px;font-size:1.03rem;line-height:1.6}
+.steps li::before{background:none;width:auto;height:auto;display:block;font-family:var(--serif);font-size:1.45rem;line-height:1.05;color:var(--accent);text-align:left}
+.note{font-size:.93rem;border-radius:18px}
+.seg,.ptabs{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin:0}
+.seg button{font-size:.87rem;font-weight:500;padding:8px 4px}
+.seg button[aria-pressed="true"],.ptab[aria-selected="true"]{background:var(--bg);box-shadow:0 1px 3px rgb(0 0 0/.06)}
+.search,.ctl{background:var(--surface);border-radius:14px}
+.ctl select{font-weight:500}
+.bsel{border-radius:18px;padding:16px 18px}
+.shop .for[style]{font-weight:600!important}
+nav.bottom{background:var(--bg);padding-inline:14px;padding-top:8px}
+nav.bottom button{font-size:.7rem;font-weight:500}
+nav.bottom svg{width:21px;height:21px;stroke-width:1.6}
+nav.bottom button:not([aria-selected="true"]) svg{opacity:.55}
+nav.bottom .count{font-size:.62rem}
 </style>
 
 </head>
@@ -272,15 +333,15 @@ details.fresh .ing{margin:0 0 12px}
 
   <section class="view" id="view-home">
     <div class="hello"><h2 id="greet">Hi Lemis</h2></div>
-    <div class="homefz" id="homeFz"></div>
+    <h2 class="vt" id="homeTitle"></h2>
+    <div id="nowCard"></div>
+    <div id="homeFz"></div>
     <div id="weekTop"></div>
-    <div id="hero"></div>
-    <div class="section-h"><h2>Browse</h2></div>
-    <div class="tiles" id="tiles"></div>
     <div id="weekPeek"></div>
   </section>
 
   <section class="view" id="view-recipes" hidden>
+    <h2 class="vt">Recipes</h2>
     <input class="search" id="q" type="search" placeholder="Search recipes or ingredients" autocomplete="off">
     <div class="two" style="margin-top:10px"><label class="ctl"><span>Sort</span><select id="sortSel"><option value="best">Best match</option><option value="protein">Most protein</option><option value="quick">Quickest</option><option value="az">A to Z</option><option value="ready">Ready to cook first</option></select></label><label class="ctl"><span>Show</span><select id="catSel"></select></label></div>
     <div class="seg" id="recSeg"><button data-rv="all" aria-pressed="true">All</button><button data-rv="week" aria-pressed="false">This week</button><button data-rv="batch" aria-pressed="false">Batch cook</button></div>
@@ -290,7 +351,7 @@ details.fresh .ing{margin:0 0 12px}
   </section>
 
   <section class="view" id="view-cook" hidden>
-    <div class="section-h"><h2 class="vt">My kitchen</h2><span id="haveCount"></span></div>
+    <div class="section-h"><h2 class="vt">Kitchen</h2><span id="haveCount"></span></div>
     <input class="search" id="pq" type="search" placeholder="Find an ingredient" autocomplete="off">
     <div id="pantry" class="kgroups"></div>
     <div id="cookResults"></div>
@@ -299,7 +360,7 @@ details.fresh .ing{margin:0 0 12px}
 
   <section class="view" id="view-shop" hidden>
     <div hidden><span id="planCount"></span><div id="planList"></div></div>
-    <div class="section-h"><h2 class="vt">Shopping list</h2><span id="shopNote"></span></div>
+    <div class="section-h"><h2 class="vt">Shop</h2><span id="shopNote"></span></div>
     <div id="shopList" class="kgroups"></div>
     <form class="pbox" id="extraForm" autocomplete="off">
       <div class="pbox-h"><h3>Add something else</h3><span>for stocking up</span></div>
@@ -632,7 +693,7 @@ BOUGHT.forEach(b=>{if(state.seeds.includes(b.id))return;state.extra=state.extra.
 {const id="freezer-2026-12-23";if(!state.seeds.includes(id)){Object.entries({"bulgogi":6,"thai-meatball-curry":4,"roast-chicken-legs":3,"adana":2,"homemade-burger-patties":2,"steak-mash":5}).forEach(([k,n])=>{const out=state.thaw.includes(k)&&!state.open.includes(k)?state.thawN[k]||1:k==="homemade-burger-patties"?state.uses["smash-burger-meal"]||0:0;state.frozen[k]=Math.max(0,n-out);delete state.batch[k]});state.seeds.push(id);save()}}
 $("#saveState").textContent="Saved on this phone";
 /* auto update: if a newer version is live, reload once to get it */
-const APP_VERSION="2026-12-23-1";
+const APP_VERSION="2026-12-23-2";
 async function checkUpdate(){try{const t=await (await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"})).text();const m=t.match(/APP_VERSION="([^"]+)"/);if(m&&m[1]!==APP_VERSION&&sessionStorage.getItem("upd")!==m[1]){sessionStorage.setItem("upd",m[1]);location.replace(location.pathname+"?v="+encodeURIComponent(m[1]))}}catch(e){}}
 checkUpdate();document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()});
 
@@ -661,15 +722,20 @@ $("#catSel").onchange=e=>{filter=e.target.value;renderRecipes()};
 function browse(f){filter=f;query="";$("#q").value="";renderRecipes();show("recipes")}
 /* what is in the freezer, split by whether it can be eaten tonight */
 const fzTonight=r=>FZTYPE[r.id]==="curry"||!/night before/i.test((servePlan(r)||["The night before"])[0]);
-function freezerList(){
-  const rows=Object.keys(state.frozen).filter(id=>state.frozen[id]>0).map(id=>all().find(r=>r.id===id)).filter(Boolean).map(r=>{const ml=MEALOF[r.id]==="smash-burger-meal"?all().find(x=>x.id==="smash-burger-meal"):null;const extra=["bread","ramekin","mash"].includes(FZTYPE[r.id]);return {r,ml,n:state.frozen[r.id],g:extra?2:fzTonight(r)?0:1}});
-  const din=rows.filter(x=>x.g<2).reduce((a,x)=>a+x.n,0);
-  if(!rows.length)return `<div class="section-h"><h2 class="vt">Your freezer</h2></div><div class="empty" style="margin-top:12px">Nothing in your freezer yet. Tap "Freezer", then "Cook more for the freezer".</div>`;
-  return `<h2 class="vt">${din} dinner${din===1?"":"s"} in your freezer</h2><div class="fl">${["Can have tonight","Move to the fridge the night before","Sides and breakfast"].map((h,g)=>{const l=rows.filter(x=>x.g===g).sort((a,b)=>b.n-a.n||a.r.name.localeCompare(b.r.name));return l.length?`<h3>${h}</h3>`+l.map(x=>`<button data-open="${(x.ml||x.r).id}" data-v="${x.ml?"cook":"day"}"><span>${esc((x.ml||x.r).name)}</span><em>${x.n} left</em></button>`).join(""):""}).join("")}</div>`}
+const SHORT={"tuna-egg-fried-rice":"Tuna egg fried rice","bulgogi":"Beef bulgogi","prawn-linguine":"Spicy prawn linguine","butter-chicken":"Butter chicken","lamb-curry":"Lamb curry","million-dollar-spaghetti":"Million dollar spaghetti","salmon-spinach-spaghetti":"Salmon and spinach spaghetti","coconut-lime-salmon":"Coconut lime salmon","coconut-milk-chicken":"Coconut lime chicken","chicken-and-rice":"One pot chicken and rice","meat-pilau":"Meat pilau","shakshuka":"Spicy shakshuka","garlic-chilli-pasta":"Garlic chilli pasta","salmon-asparagus-traybake":"Salmon and asparagus traybake","protein-porridge":"Protein porridge","garlic-mash":"Garlic mash","roast-chicken-legs":"Roast chicken legs","steak-mash":"Steak and garlic mash","adana":"Adana kebabs","thai-meatball-curry":"Thai meatball curry","smash-burger-meal":"Double smashed burgers","homemade-burger-patties":"Burger patties","mini-fillet-katsu":"Mini fillet katsu","katsu-curry":"Chicken katsu curry","boneless-chicken-rice":"Chicken and rice, two sauces","air-fryer-paprika-thighs":"Paprika thighs and potatoes","simple-chicken-curry":"Simple chicken curry","pakistani-chicken-curry":"Pakistani chicken curry","bhindi-gosht":"Bhindi gosht","nandos-chicken":"Peri peri chicken","chicken-wings":"Buffalo wings","protein-naan":"Garlic naan","chicken-ramen":"Chicken ramen","ramen-eggs":"Ramen eggs","kodiak-pancakes":"Protein pancakes","kodiak-pancake-bowl":"Tres leches pancake bowl","buttermilk-pancakes":"Cinnamon roll pancakes","tiramisu-oats":"Tiramisu oats","sticky-date-pancake-bowl":"Sticky date pancake bowl","biscoff-leche":"Biscoff tres leches cake","protein-french-toast":"Protein French toast","banana-choc-french-toast-rolls":"Banana choc toast rolls","air-fryer-chicken-fillets":"Paprika chicken fillets","smooth-chicken-nuggets":"Chicken nuggets","chicken-steak-burger":"Chicken steak burger","juicy-chicken-bites":"Juicy chicken bites","chicken-tikka-bites":"Chicken tikka bites","gochujang-chicken":"Gochujang honey chicken","chicken-shawarma":"Chicken shawarma","air-fryer-salmon":"Honey garlic salmon"};
+/* the short name used in every list. The full name is on the recipe page */
+const sn=r=>SHORT[r.id]||r.name;
+function fzRows(){return Object.keys(state.frozen).filter(id=>state.frozen[id]>0).map(id=>all().find(r=>r.id===id)).filter(Boolean).map(r=>{const ml=MEALOF[r.id]==="smash-burger-meal"?all().find(x=>x.id==="smash-burger-meal"):null;const extra=["bread","ramekin","mash"].includes(FZTYPE[r.id]);return {r,ml,n:state.frozen[r.id],g:extra?2:fzTonight(r)?0:1}}).sort((a,b)=>b.n-a.n||a.r.name.localeCompare(b.r.name))}
+const dinners=()=>fzRows().filter(x=>x.g<2).reduce((a,x)=>a+x.n,0);
+function freezerList(limit){
+  const rows=fzRows(),n=dinners();
+  const head=limit?"":`<h2 class="vt">${n?`${n} dinner${n===1?"":"s"}`:"Your freezer"}</h2>`;
+  if(!rows.length)return limit?"":head+`<div class="empty">Nothing in here yet. Tap "Cook more for the freezer".</div>`;
+  return head+[limit?"Tonight":"Can have tonight",limit?"For tomorrow, defrost now":"Move to the fridge the night before","Sides and breakfast"].slice(0,limit?2:3).map((h,g)=>{const l=rows.filter(x=>x.g===g);const s=limit?l.slice(0,limit):l;return s.length?`<div class="grp"><div class="lb"><span>${h}</span>${limit&&l.length>limit?`<button class="linkbtn" data-go="batch">See all</button>`:""}</div><div class="fl">${s.map(x=>{const r=x.ml||x.r,p=PROTEIN[r.id];return `<button data-open="${r.id}" data-v="${x.ml?"cook":"day"}"><span>${esc(sn(r))}${p?`<small>${p[0]}g protein</small>`:""}</span><em>${x.n} left</em></button>`}).join("")}</div></div>`:""}).join("")}
 function weekRow(r){const id=r.id,m=missing(r),p=PROTEIN[id],th=state.thaw.includes(id),n=state.thawN[id]||1;
   const where=th?(state.open.includes(id)?`${n} portion${n===1?"":"s"} left in the fridge`:`From freezer · ${n} portion${n===1?"":"s"}`):fmtTime(r.time);
   const st=m.length?`<span class="wk-st need">Need ${m.length===1?esc(m[0]):m.length+" things"}</span>`:`<span class="wk-st ok">Ready</span>`;
-  return `<div class="wk-row"><button class="wk-open" data-open="${id}" data-v="${th?"day":"cook"}"><span class="wk-name">${esc(r.name)}<span class="wk-meta">${where}${p?" · "+p[0]+"g protein":""}</span>${st}</span></button><button class="btn small ghost" data-eaten="${id}" aria-label="Eaten: ${esc(r.name)}">Eaten</button></div>`}
+  return `<div class="wk-row"><button class="wk-open" data-open="${id}" data-v="${th?"day":"cook"}"><span class="wk-name">${esc(sn(r))}<span class="wk-meta">${where}${p?" · "+p[0]+"g protein":""}</span>${st}</span></button><button class="btn small ghost" data-eaten="${id}" aria-label="Eaten: ${esc(r.name)}">Eaten</button></div>`}
 function weekSection(limit){
   const rs=state.plan.map(id=>all().find(r=>r.id===id)).filter(Boolean);
   if(!rs.length)return "";
@@ -677,16 +743,14 @@ function weekSection(limit){
   return `<div class="section-h" style="margin-top:6px"><h2>Cooking this week</h2><span>${rs.length} meal${rs.length===1?"":"s"}</span></div><div class="wk">${shown.map(weekRow).join("")}${limit&&rs.length>limit?`<button class="wk-more" data-go="recipes">See all ${rs.length}</button>`:""}</div>`;
 }
 function renderHome(){
-  $("#weekTop").innerHTML=weekSection(4);
-  const h=new Date().getHours();$("#greet").textContent=(h<12?"Morning":h<18?"Hi":"Evening")+", Lemis";
-  const sorted=all().slice().sort(byClose);const ready=sorted.filter(r=>!missing(r).length);const close=sorted.filter(r=>{const n=missing(r).length;return n>0&&n<=2}).slice(0,4);
-  $("#homeFz").innerHTML=freezerList();
-  $("#hero").innerHTML=`<div class="section-h"><h2>${ready.length?"Cook something fresh":"Closest to cooking"}</h2><button class="linkbtn" data-go="cook">Update my kitchen</button></div><div class="fl" style="margin-top:12px">${[...ready.slice(0,3),...close.slice(0,ready.length?2:4)].map(r=>{const m=missing(r);return `<button data-open="${r.id}"><span>${esc(r.name)}</span><em>${m.length?"Need "+m.length:"Ready"}</em></button>`}).join("")}</div>`;
-  $("#tiles").innerHTML=CATS.map(c=>{const n=all().filter(c.t).length;return n||c.f==="My recipes"?`<button class="tile" data-cat="${c.f}"><b>${c.f}</b><span>${n} · ${c.d}</span></button>`:""}).join("");
-  const plan=state.plan.length;
-  const bsel=batchSelection();const bport=bsel.reduce((n,x)=>n+x.portions,0);
-  $("#weekPeek").innerHTML=(plan?`<button class="card" data-go="shop"><h3>This week: ${plan} meal${plan===1?"":"s"} planned</h3><span class="status st-near">${shopItems().length} to buy</span><span class="meta">Open your shopping list</span></button>`:"")
-   +(bsel.length?`<button class="card" data-go="cookmore" style="margin-top:10px"><h3>Cooking for the freezer: ${bsel.length} recipe${bsel.length===1?"":"s"}, ${bport} portions</h3><span class="status st-ok">${batchItems().buy.length} to buy</span><span class="meta">Open your batch list</span></button>`:"");
+  const h=new Date().getHours();$("#greet").textContent=(h<5||h>=18?"Good evening":h<12?"Good morning":"Good afternoon")+", Lemis";
+  const n=dinners();$("#homeTitle").innerHTML=n?`${n} dinner${n===1?"":"s"}, <i>ready.</i>`:"Time to <i>cook.</i>";
+  const cur=state.plan.map(id=>all().find(r=>r.id===id)).filter(Boolean),d=cur[0],th=d&&state.thaw.includes(d.id);
+  $("#nowCard").innerHTML=d?`<button class="now" data-open="${d.id}" data-v="${th?"day":"cook"}"><span>${esc(sn(d))}<small>You picked this. Open the steps.</small></span></button>`:`<button class="now" data-go="${n?"batch":"recipes"}"><span>What's for dinner?<small>${n?"Pick one from your freezer.":"Pick a recipe."}</small></span></button>`;
+  $("#homeFz").innerHTML=freezerList(3);
+  $("#weekTop").innerHTML=cur.length>1?weekSection(4):"";
+  const bsel=batchSelection();
+  $("#weekPeek").innerHTML=bsel.length?`<div class="lb"><span>To batch cook</span><button class="linkbtn" data-go="cookmore">Open</button></div><div class="fl">${bsel.map(({r,portions})=>`<button data-open="${r.id}" data-v="${FZTYPE[r.id]?"batch":"cook"}"><span>${esc(sn(r))}</span><em>Makes ${portions}</em></button>`).join("")}</div>`:"";
 }
 document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){show(g.dataset.go);if(g.dataset.go==="recipes"&&g.classList.contains("wk-more")){recView="week";renderRecipes()}}const c=e.target.closest("[data-cat]");if(c)browse(c.dataset.cat)});
 
@@ -696,7 +760,7 @@ function statusPill(r){const m=missing(r);if(!m.length)return `<span class="stat
 function byClose(a,b){const x=analyse(a),y=analyse(b);return x.need.length-y.need.length||x.skip.length-y.skip.length||a.time-b.time}
 const PROTEIN={"tuna-egg-fried-rice": [30, "Half the pan", ""], "bulgogi": [50, "250g raw beef (1 freezer bag) with rice", ""], "steak-mash": [50, "1 steak with mash and sauce", ""], "air-fryer-paprika-thighs": [50, "2 to 3 thighs with potatoes", "about 20g per thigh"], "prawn-linguine": [28, "Half the pan", ""], "adana": [55, "2 kebabs with cacik", "about 20g per kebab, 12g in the cacik"], "thai-meatball-curry": [36, "4 meatballs with sauce and rice", "about 8g per meatball"], "simple-chicken-curry": [43, "A quarter of the pan with rice", ""], "pakistani-chicken-curry": [37, "A third of the pan with rice or roti", ""], "butter-chicken": [40, "A quarter of the pan with rice or naan", ""], "lamb-curry": [38, "A quarter of the pan with rice or roti", ""], "bhindi-gosht": [27, "A quarter of the pan with rice or roti", ""], "homemade-burger-patties": [29, "2 patties", "about 14g per patty"], "smash-burger-meal": [40, "1 double burger: 2 patties, 2 cheese slices and the bun", "about 50g with the messy fries"], "mini-fillet-katsu": [45, "3 fillets with sauce and rice", "about 14g per fillet"], "katsu-curry": [48, "1 breast with sauce and rice", ""], "million-dollar-spaghetti": [38, "1 sixth of the dish", ""], "salmon-spinach-spaghetti": [30, "The whole recipe", ""], "coconut-lime-salmon": [27, "1 fillet with sauce", "about 25g per fillet"], "coconut-milk-chicken": [40, "1 breast with sauce", ""], "chicken-and-rice": [26, "A quarter of the pot", ""], "boneless-chicken-rice": [38, "A third of the chicken, with rice and both sauces", ""], "meat-pilau": [33, "1 sixth of the pot", ""], "nandos-chicken": [40, "A quarter of the chicken", "about 20g per thigh"], "chicken-wings": [45, "Half the batch, about 6 wings", "about 7g per wing"], "protein-naan": [12, "1 naan", "about 12g per naan"], "chicken-ramen": [37, "1 bowl with 1 egg", ""], "ramen-eggs": [6, "1 to 2 eggs", "about 6g per egg"], "kodiak-pancakes": [20, "The whole stack", ""], "kodiak-pancake-bowl": [41, "Whole bowl, or 1 of 2 ramekins", "about 20g per 8oz ramekin"], "buttermilk-pancakes": [17, "Half the stack", ""], "tiramisu-oats": [20, "The whole jar", ""], "sticky-date-pancake-bowl": [35, "Whole bowl, or 1 of 2 ramekins", "about 17g per 8oz ramekin"], "biscoff-leche": [6, "1 slice", ""], "shakshuka": [14, "2 eggs with sauce", "about 6g per egg"], "garlic-chilli-pasta": [13, "The whole recipe", ""], "protein-french-toast": [26, "Both slices", ""], "banana-choc-french-toast-rolls": [24, "All the rolls", ""], "salmon-asparagus-traybake": [36, "1 fillet with veg", ""], "protein-porridge": [42, "The whole bowl", "24g from the scoop"], "air-fryer-chicken-fillets": [46, "Half the batch, 3 to 4 mini fillets", "about 13g per mini fillet"], "smooth-chicken-nuggets": [50, "Half the batch, about 10 nuggets", "about 5g per nugget"], "chicken-steak-burger": [48, "1 burger", ""], "juicy-chicken-bites": [40, "Half the batch", ""], "chicken-tikka-bites": [37, "A third of the batch (1 freezer bag)", ""], "gochujang-chicken": [35, "A third of the batch (1 freezer bag)", ""], "chicken-shawarma": [35, "A third of the batch (1 freezer bag)", ""], "air-fryer-salmon": [25, "1 fillet", "about 25g per fillet"]};
 function protTag(r){const p=PROTEIN[r.id];return p?`<span>${p[0]}g protein</span>`:""}
-function card(r,extra){return `<button class="card" data-open="${r.id}"><h3>${esc(r.name)}</h3>${extra??statusPill(r)}<span class="meta"><span>${fmtTime(r.time)}</span><span>Serves ${r.serves}</span>${protTag(r)}</span></button>`}
+function card(r,extra){return `<button class="card" data-open="${r.id}"><h3>${esc(sn(r))}</h3>${extra??statusPill(r)}<span class="meta"><span>${fmtTime(r.time)}</span><span>Serves ${r.serves}</span>${protTag(r)}</span></button>`}
 function renderRecipes(){
   const cat=CATS.find(c=>c.f===filter);
   $("#recSeg").querySelectorAll("[data-rv]").forEach(b=>{const n=b.dataset.rv==="week"?state.plan.length:b.dataset.rv==="batch"?Object.keys(state.batch).length:0;b.setAttribute("aria-pressed",b.dataset.rv===recView);b.textContent=(b.dataset.rv==="all"?"All":b.dataset.rv==="week"?"This week":"Batch cook")+(n?` (${n})`:"")});
@@ -718,7 +782,7 @@ document.addEventListener("click",e=>{const ea=e.target.closest("[data-eaten]");
 
 /* ---------- recipe sheet ---------- */
 function stepList(a){const n=a.map(x=>x+1);return n.length===1?"step "+n[0]:"steps "+n.slice(0,-1).join(", ")+" and "+n[n.length-1]}
-function noFreezeCard(r){return !FZTYPE[r.id]&&NOFREEZE[r.id]?`<h2 style="font-size:1.15rem">Freezing it</h2><div class="fz"><div><h4>Not one for the freezer</h4></div><div>${esc(NOFREEZE[r.id])}</div></div>`:""}
+function noFreezeCard(r){return !FZTYPE[r.id]&&NOFREEZE[r.id]?`<h2 >Freezing it</h2><div class="fz"><div><h4>Not one for the freezer</h4></div><div>${esc(NOFREEZE[r.id])}</div></div>`:""}
 let sheetView={id:null,v:"cook"};
 function openRecipe(id){
   const r=all().find(x=>x.id===id);if(!r)return;
@@ -728,24 +792,24 @@ function openRecipe(id){
   const nb=(view==="batch"||(!canFz&&inBatch))?batches(r):1,made=nb*r.serves;const fp=canFz?freezePlan(r,made):null;const pl=n=>n+" portion"+(n===1?"":"s");
   const row=(x,xi)=>{const k=x[2];const frz=FZTYPE[r.id]&&freshIdx(r).includes(xi);const basic=!k;const hint=!k||state.have.has(k)?"":A.swap[k]?` <span class="opt" style="color:var(--herb)">use ${esc(A.swap[k])}</span>`:(x[3]||FLEX.has(k))?' <span class="opt">can skip</span>':' <span class="opt" style="color:var(--warn)">need</span>';return `<li class="${basic?"basic":""}"><button class="dot" aria-label="I have ${esc(x[1])}" aria-pressed="${k&&state.have.has(k)}" data-k="${esc(k)}"></button><span><span class="q">${esc(scaleQty(x[0],nb))}</span> ${esc(scaleName(x[1],nb))}${x[3]&&state.have.has(k)?' <span class="opt">optional</span>':""}${hint}</span></li>`};
   const dayRow=(x,xi)=>{const k=x[2];return `<li><button class="dot" aria-label="I have ${esc(k)}" aria-pressed="${state.have.has(k)}" data-k="${esc(k)}"></button><span>${esc(freshName(x))}${x[3]?' <span class="opt">optional</span>':state.have.has(k)?"":' <span class="opt" style="color:var(--warn)">need</span>'}</span></li>`};
-  const H=t=>`<h2 style="font-size:1.15rem">${t}</h2>`;const OL=a=>`<ol class="steps">${a.map(s=>`<li><span>${esc(s)}</span></li>`).join("")}</ol>`;
+  const H=t=>`<h2 >${t}</h2>`;const OL=a=>`<ol class="steps">${a.map(s=>`<li><span>${esc(s)}</span></li>`).join("")}</ol>`;
   const stockId=comp?comp.id:canFz&&(view==="day"||fzNow)?id:null;const side=SIDE[id]?all().find(x=>x.id===SIDE[id]):null;
   const dbl=nb>1?`<div class="note">You are making ${nb} batches, which is ${pl(made)}. The ingredients list shows the full amount. The amounts inside the steps are for 1 batch, so use ${nb} times each ingredient. Don't change the oven or air fryer temperature. If the pan or air fryer is full, cook in more than one round.</div>`:"";
   const endCard=(h,s,b)=>`<div class="pbox" style="gap:12px"><div class="pbox-h"><h3>${h}</h3><span>${s}</span></div>${b}</div>`;
   let body;
   if(view==="batch"){
     const steps=freezeSteps(r,offS);
-    body=`<div class="section-h"><h2 style="font-size:1.15rem">What goes in</h2><span>Makes ${pl(made)}</span></div>
+    body=`<div class="section-h"><h2 >What goes in</h2><span>Makes ${pl(made)}</span></div>
     <ul class="ing">${ingList(r,row,i=>!fresh.has(i))}</ul>
     ${steps.length?H(pp?"Prep":"Cook")+dbl+OL(steps):""}
     ${H("Pack and freeze")}${OL(fp.pack)}
     ${endCard("All packed?",pl(made),`<button class="btn" data-infz="${id}">It's in the freezer</button>`)}`;
   }else if(view==="day"){
     const dayIng=ingList(r,dayRow,i=>fresh.has(i)&&!!r.i[i][2]&&!sideOut(r).includes(i));const dn=freshMissing(r).length;
-    body=`${dayIng?`<div class="section-h"><h2 style="font-size:1.15rem">Fresh on the day</h2><span>${dn?dn+" to get":"Good to go"}</span></div><ul class="ing">${dayIng}</ul>`:""}
+    body=`${dayIng?`<div class="section-h"><h2 style="">Fresh on the day</h2><span>${dn?dn+" to get":"Good to go"}</span></div><ul class="ing">${dayIng}</ul>`:""}
     ${sp?H("From freezer to plate")+OL(sp.filter((_,si)=>!offF.has(si))):""}`;
   }else{
-    body=`<div class="section-h"><h2 style="font-size:1.15rem">Ingredients</h2><span>${A.need.length?A.need.length+" to get":"Good to go"}</span></div>
+    body=`<div class="section-h"><h2 >Ingredients</h2><span>${A.need.length?A.need.length+" to get":"Good to go"}</span></div>
     <ul class="ing">${ingList(r,row)}</ul>
     ${H("Method")}${dbl}${OL(r.s.filter((_,si)=>!offS.has(si)))}
     ${r.n?`<div class="note">${esc(r.n)}</div>`:""}
@@ -836,7 +900,7 @@ const BUTCHER=new Set(["chicken thighs","chicken breast","chicken niblets","chic
 const shopOf=k=>BUTCHER.has(k)?"Butcher":"Supermarket";
 function shopItems(){
   const map=new Map();
-  state.plan.forEach(id=>{const r=all().find(x=>x.id===id);if(!r)return;const th=state.thaw.includes(id);let keys;if(th)keys=[...new Set(freshOf(r).filter(x=>x[2]&&!state.have.has(x[2])).map(x=>x[2]))];else{const A=analyse(r);keys=[...A.need,...A.skip]}keys.forEach(k=>{if(!map.has(k))map.set(k,[]);map.get(k).push(r.name+(th?" (from freezer)":""))})});
+  state.plan.forEach(id=>{const r=all().find(x=>x.id===id);if(!r)return;const th=state.thaw.includes(id);let keys;if(th)keys=[...new Set(freshOf(r).filter(x=>x[2]&&!state.have.has(x[2])).map(x=>x[2]))];else{const A=analyse(r);keys=[...A.need,...A.skip]}keys.forEach(k=>{if(!map.has(k))map.set(k,[]);map.get(k).push(sn(r))})});
   const order=Object.keys(PANTRY);const groupOf=k=>order.find(g=>PANTRY[g].includes(k))||"Other";
   return [...map.entries()].map(([k,f])=>({k,f,g:groupOf(k)})).sort((a,b)=>order.indexOf(a.g)-order.indexOf(b.g)||a.k.localeCompare(b.k));
 }
@@ -873,7 +937,7 @@ function renderShop(){
   if(week.length)html+=box("Buy now, for this week",week.length,byShop(week,weekRow,x=>shopOf(x.k)));
   if(buy.length)html+=box("Buy now, for batch cooking",buy.length,byShop(buy,batchLine,x=>shopOf(x.k))," bl");
   if(extras.length)html+=box("Buy now, to stock up",extras.length,byShop(extras,exRow,x=>x.shop));
-  if(later.length)html+=`<div class="pbox" style="gap:0"><div class="pbox-h" style="padding-bottom:6px"><h3>Don't buy yet</h3><span>fresh, the week you eat it</span></div>${later.map(({r,it})=>freshBox("shop",r,it,esc(r.name))).join("")}</div>`;
+  if(later.length)html+=`<div class="pbox" style="gap:0"><div class="pbox-h" style="padding-bottom:6px"><h3>Don't buy yet</h3><span>fresh, the week you eat it</span></div>${later.map(({r,it})=>freshBox("shop",r,it,esc(sn(r)))).join("")}</div>`;
   $("#shopList").innerHTML=html||`<div class="empty">Nothing to buy.</div>`;
 }
 $("#extraForm").onsubmit=e=>{e.preventDefault();const n=$("#xName").value.trim();if(!n)return;state.extra.push({id:"x"+Date.now(),n,q:$("#xQty").value.trim(),shop:$("#xShop").value});$("#xName").value="";$("#xQty").value="";save();render();toast("Added to the list")};
@@ -972,7 +1036,7 @@ function freezePlan(r,p){
 function batchSelection(){return Object.entries(state.batch).map(([id,p])=>{const r=all().find(x=>x.id===id);return r?{r,portions:batches(r)*r.serves,m:batches(r)}:null}).filter(Boolean)}
 function batchItems(){
   const map=new Map();
-  batchSelection().forEach(({r,m})=>{const off=offSet(r,"i");r.i.forEach((x,i)=>{const k=x[2];if(!k||off.has(i)||(FZTYPE[r.id]&&freshIdx(r).includes(i)))return;if(!map.has(k))map.set(k,{k,parts:[],opt:true});const e=map.get(k);e.parts.push({q:scaleQty(x[0],m),name:x[1],r:r.name});if(!x[3])e.opt=false})});
+  batchSelection().forEach(({r,m})=>{const off=offSet(r,"i");r.i.forEach((x,i)=>{const k=x[2];if(!k||off.has(i)||(FZTYPE[r.id]&&freshIdx(r).includes(i)))return;if(!map.has(k))map.set(k,{k,parts:[],opt:true});const e=map.get(k);e.parts.push({q:scaleQty(x[0],m),name:x[1],r:sn(r)});if(!x[3])e.opt=false})});
   const order=Object.keys(PANTRY);const groupOf=k=>order.find(g=>PANTRY[g].includes(k))||"Other";
   const items=[...map.values()].map(e=>({...e,g:groupOf(e.k),total:sumQty(e.parts.map(p=>p.q)),fors:[...new Set(e.parts.map(p=>p.r))]})).sort((a,b)=>order.indexOf(a.g)-order.indexOf(b.g)||a.k.localeCompare(b.k));
   return {buy:items.filter(x=>!state.have.has(x.k)),check:items.filter(x=>state.have.has(x.k))};
@@ -996,7 +1060,7 @@ function renderBatch(){
   $("#batchCount").textContent=sel.length?sel.length+" recipe"+(sel.length===1?"":"s")+" · "+port+" portions":"";
   $("#freezerBox").innerHTML=freezerList();$("#fzWeek").innerHTML=weekSection();
   $("#cookMore").textContent=sel.length?`Cook more for the freezer (${sel.length} picked)`:"Cook more for the freezer";
-  $("#batchSel").innerHTML=sel.length?sel.map(({r,portions,m})=>`<div class="bsel"><h3>${esc(r.name)}</h3><span class="meta"><span>${fmtTime(btime(r))}</span><span>${m} batch${m===1?"":"es"} of ${r.serves}</span>${NOFREEZE[r.id]?"<span>Not for the freezer</span>":""}</span><div class="stepper"><button data-bstep="-1" data-id="${r.id}" aria-label="One batch fewer">−</button><b>${portions}<small>portion${portions===1?"":"s"}</small></b><button data-bstep="1" data-id="${r.id}" aria-label="One batch more">+</button></div><div class="row"><button class="btn small" data-open="${r.id}" data-v="${FZTYPE[r.id]?"batch":"cook"}">Open steps</button><button class="btn small ghost" data-bdone="${r.id}">${NOFREEZE[r.id]?"Cooked":"It's in the freezer"}</button></div></div>`).join(""):`<div class="empty">Nothing picked yet. Tap "Pick recipes" and choose what you're batch cooking. Curries, meatballs and pasta bakes freeze best. Steak and salmon don't.</div>`;
+  $("#batchSel").innerHTML=sel.length?sel.map(({r,portions,m})=>`<div class="bsel"><h3>${esc(sn(r))}</h3><span class="meta"><span>${fmtTime(btime(r))}</span><span>${m} batch${m===1?"":"es"} of ${r.serves}</span>${NOFREEZE[r.id]?"<span>Not for the freezer</span>":""}</span><div class="stepper"><button data-bstep="-1" data-id="${r.id}" aria-label="One batch fewer">−</button><b>${portions}<small>portion${portions===1?"":"s"}</small></b><button data-bstep="1" data-id="${r.id}" aria-label="One batch more">+</button></div><div class="row"><button class="btn small" data-open="${r.id}" data-v="${FZTYPE[r.id]?"batch":"cook"}">Open steps</button><button class="btn small ghost" data-bdone="${r.id}">${NOFREEZE[r.id]?"Cooked":"It's in the freezer"}</button></div></div>`).join(""):`<div class="empty">Nothing picked yet. Tap "Pick recipes" and choose what you're batch cooking. Curries, meatballs and pasta bakes freeze best. Steak and salmon don't.</div>`;
   if(!sel.length){$("#batchOut").innerHTML="";return}
   const {buy,check}=batchItems();
   const groups=list=>{let g="";return list.map(x=>{const h=x.g!==g?`<li class="basic"><span></span><span class="for" style="font-weight:700">${esc(x.g)}</span></li>`:"";g=x.g;return h+batchLine(x)}).join("")};
